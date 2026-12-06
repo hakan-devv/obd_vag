@@ -33,6 +33,26 @@ static const diag_ecu_route_t s_routes[] = {
         .validation = DIAG_VALIDATION_SOURCE_BACKED,
     },
     {
+        .profile_id = "bmw-11bit-egs-extended-address-route",
+        .role = DIAG_ECU_ROLE_TRANSMISSION,
+        .tx_id = 0x6F1U, .rx_id = 0x618U,
+        .tx_extended = false, .rx_extended = false,
+        .active_diagnostics_allowed = true,
+        .require_profile_match = true,
+        .source_url = "https://github.com/OBDb/BMW-3-Series/blob/main/signalsets/v3/default.json",
+        .validation = DIAG_VALIDATION_SOURCE_BACKED,
+    },
+    {
+        .profile_id = "bmw-11bit-n63-dme-extended-address-route",
+        .role = DIAG_ECU_ROLE_ENGINE,
+        .tx_id = 0x6F1U, .rx_id = 0x612U,
+        .tx_extended = false, .rx_extended = false,
+        .active_diagnostics_allowed = true,
+        .require_profile_match = true,
+        .source_url = "https://thesecretingredient.neocities.org/bmw/dme/n63/",
+        .validation = DIAG_VALIDATION_SOURCE_BACKED,
+    },
+    {
         .profile_id = "openhaldex-edge-gen5-route",
         .role = DIAG_ECU_ROLE_HALDEX,
         .tx_id = 0x70FU, .rx_id = 0x779U,
@@ -58,6 +78,8 @@ diag_ecu_role_t diag_ecu_role_for_rx_id(uint32_t rx_id, bool extended_id)
     if (extended_id && rx_id >= 0x18DAF100U && rx_id <= 0x18DAF1FFU) {
         return DIAG_ECU_ROLE_ENGINE;
     }
+    if (!extended_id && rx_id == 0x618U) return DIAG_ECU_ROLE_TRANSMISSION;
+    if (!extended_id && rx_id == 0x612U) return DIAG_ECU_ROLE_ENGINE;
     const size_t count = sizeof(s_routes) / sizeof(s_routes[0]);
     for (size_t i = 0; i < count; ++i) {
         const diag_ecu_route_t *entry = &s_routes[i];
@@ -69,6 +91,14 @@ diag_ecu_role_t diag_ecu_role_for_rx_id(uint32_t rx_id, bool extended_id)
 bool diag_ecu_route_is_known(uint32_t tx_id, uint32_t rx_id, bool tx_extended,
                              bool rx_extended, diag_ecu_role_t role)
 {
+    if (!tx_extended && !rx_extended && tx_id == 0x6F1U &&
+        rx_id == 0x618U && role == DIAG_ECU_ROLE_TRANSMISSION) {
+        return true;
+    }
+    if (!tx_extended && !rx_extended && tx_id == 0x6F1U &&
+        rx_id == 0x612U && role == DIAG_ECU_ROLE_ENGINE) {
+        return true;
+    }
     if (tx_extended && rx_extended && role == DIAG_ECU_ROLE_ENGINE &&
         rx_id >= 0x18DAF100U && rx_id <= 0x18DAF1FFU) {
         const uint32_t expected_tx = 0x18DA0000U | ((rx_id & 0xFFU) << 8U) | 0xF1U;
@@ -87,6 +117,28 @@ bool diag_ecu_route_is_known(uint32_t tx_id, uint32_t rx_id, bool tx_extended,
 bool diag_ecu_route_is_allowed(uint32_t tx_id, uint32_t rx_id, bool tx_extended,
                                bool rx_extended, diag_ecu_role_t role)
 {
+    if (!tx_extended && !rx_extended && tx_id == 0x6F1U &&
+        rx_id == 0x618U && role == DIAG_ECU_ROLE_TRANSMISSION) {
+        for (size_t i = 0; i < sizeof(s_routes) / sizeof(s_routes[0]); ++i) {
+            const diag_ecu_route_t *entry = &s_routes[i];
+            if (entry->role == role && entry->tx_id == tx_id &&
+                entry->rx_id == rx_id && entry->active_diagnostics_allowed) {
+                return true;
+            }
+        }
+        return false;
+    }
+    if (!tx_extended && !rx_extended && tx_id == 0x6F1U &&
+        rx_id == 0x612U && role == DIAG_ECU_ROLE_ENGINE) {
+        for (size_t i = 0; i < sizeof(s_routes) / sizeof(s_routes[0]); ++i) {
+            const diag_ecu_route_t *entry = &s_routes[i];
+            if (entry->role == role && entry->tx_id == tx_id &&
+                entry->rx_id == rx_id && entry->active_diagnostics_allowed) {
+                return true;
+            }
+        }
+        return false;
+    }
     /* This is a physical route derived from the exact observed OBD response ID.
      * It is not a request to change bitrate or identifier width. */
     if (tx_extended && rx_extended && role == DIAG_ECU_ROLE_ENGINE &&

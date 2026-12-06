@@ -3,52 +3,51 @@
 #include <string.h>
 
 #include "board_config.h"
+#include "driver/twai.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
-#include "mcp2515.h"
 #include "sdkconfig.h"
-
-#ifndef CONFIG_OBD_MCP2515_SPI_HZ
-#define CONFIG_OBD_MCP2515_SPI_HZ 1000000
+#if defined(CONFIG_OBD_RUN_PROTOCOL_TESTS) && CONFIG_OBD_RUN_PROTOCOL_TESTS
+#include "can_driver_test.h"
 #endif
 
 static const char *TAG = "can_driver";
 
-static bool s_inited;
-static bool s_mode_valid;
+typedef enum {
+    CAN_RX_FILTER_ACCEPT_ALL = 0,
+    CAN_RX_FILTER_OBD_RESPONSES,
+} can_rx_filter_t;
+
+static bool s_initialized;
+static bool s_driver_installed;
 static can_mode_t s_current_mode = CAN_MODE_CONFIG;
-static bool s_rx_configuration_verified;
 static can_bus_config_t s_bus_config = {
     .bitrate = CAN_BITRATE_500_KBPS,
     .extended_ids = false,
 };
+static can_rx_filter_t s_rx_filter = CAN_RX_FILTER_ACCEPT_ALL;
+static uint32_t s_alert_history;
+static uint32_t s_tx_success_alert_batches;
+static bool s_recovery_requested;
+static SemaphoreHandle_t s_rx_driver_lock;
+static QueueHandle_t s_rx_frames;
+static uint32_t s_rx_handoff_dropped;
 
-static uint32_t spi_clock_hz(void)
-{
-    uint32_t hz = CONFIG_OBD_MCP2515_SPI_HZ;
-    if (hz < 100000U) {
-        hz = 100000U;
-    }
-    if (hz > 5000000U) {
-        hz = 5000000U;
-    }
-    return hz;
-}
+#define CAN_RX_HANDOFF_LENGTH 1024U
+#define CAN_RX_BATCH_SIZE 64U
+#define CAN_TX_MAX_ATTEMPTS 3U
+#define CAN_TX_WAIT_MS 50U
 
-static esp_err_t map_mcp_error(ERROR_t err)
-{
-    switch (err) {
-    case ERROR_OK:
-        return ESP_OK;
-    case ERROR_NOMSG:
-        return ESP_ERR_NOT_FOUND;
-    case ERROR_ALLTXBUSY:
-        return ESP_ERR_TIMEOUT;
-    default:
-        return ESP_FAIL;
-    }
-}
+#define CAN_TWAI_ALERT_MASK (TWAI_ALERT_TX_SUCCESS | TWAI_ALERT_TX_FAILED | \
+                             TWAI_ALERT_RX_QUEUE_FULL | TWAI_ALERT_RX_FIFO_OVERRUN | \
+                             TWAI_ALERT_ARB_LOST | TWAI_ALERT_BUS_ERROR | \
+                             TWAI_ALERT_BUS_OFF | TWAI_ALERT_RECOVERY_IN_PROGRESS | \
+                             TWAI_ALERT_BUS_RECOVERED | TWAI_ALERT_ABOVE_ERR_WARN | \
+                             TWAI_ALERT_BELOW_ERR_WARN | TWAI_ALERT_ERR_ACTIVE | \
+                             TWAI_ALERT_ERR_PASS)
 
 static bool bus_config_is_valid(const can_bus_config_t *config)
 {
@@ -57,206 +56,237 @@ static bool bus_config_is_valid(const can_bus_config_t *config)
             config->bitrate == CAN_BITRATE_500_KBPS);
 }
 
-static esp_err_t write_and_verify_cnf(const can_bus_config_t *config)
+static bool is_obd_response(const can_frame_t *frame)
 {
-    const uint8_t want1 = config->bitrate == CAN_BITRATE_500_KBPS
-        ? BOARD_MCP2515_CNF1_500K_8MHZ : BOARD_MCP2515_CNF1_250K_8MHZ;
-    const uint8_t want2 = config->bitrate == CAN_BITRATE_500_KBPS
-        ? BOARD_MCP2515_CNF2_500K_8MHZ : BOARD_MCP2515_CNF2_250K_8MHZ;
-    const uint8_t want3 = config->bitrate == CAN_BITRATE_500_KBPS
-        ? BOARD_MCP2515_CNF3_500K_8MHZ : BOARD_MCP2515_CNF3_250K_8MHZ;
+    if (frame->extended) {
+        return (frame->id & 0x1FFFFF00U) == 0x18DAF100U;
+    }
 
-    ESP_LOGI(TAG,
-             "CAN timing: crystal=8MHz bitrate=%lu CNF1=0x%02X CNF2=0x%02X CNF3=0x%02X",
-             (unsigned long)config->bitrate, want1, want2, want3);
+    return (frame->id >= 0x7E8U && frame->id <= 0x7EFU) ||
+           (frame->id >= 0x610U && frame->id <= 0x61FU);
+}
 
-    esp_err_t err = MCP2515_setRegisterChecked(MCP_CNF1, want1);
-    if (err != ESP_OK) return err;
-    err = MCP2515_setRegisterChecked(MCP_CNF2, want2);
-    if (err != ESP_OK) return err;
-    err = MCP2515_setRegisterChecked(MCP_CNF3, want3);
-    if (err != ESP_OK) return err;
+static void pump_rx_frames(unsigned limit)
+{
+    for (unsigned i = 0; i < limit; ++i) {
+        twai_message_t message = {0};
+        const esp_err_t err = twai_receive(&message, 0);
+        if (err == ESP_ERR_TIMEOUT) {
+            break;
+        }
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "TWAI RX task failed: %s", esp_err_to_name(err));
+            break;
+        }
+        can_frame_t frame = {
+            .id = message.identifier,
+            .dlc = message.data_length_code,
+            .extended = (message.flags & TWAI_MSG_FLAG_EXTD) != 0U,
+            .rtr = (message.flags & TWAI_MSG_FLAG_RTR) != 0U,
+        };
+        if (frame.dlc > sizeof(frame.data)) {
+            ESP_LOGE(TAG, "TWAI RX task received invalid DLC %u", (unsigned)frame.dlc);
+            continue;
+        }
+        if (!frame.rtr) {
+            memcpy(frame.data, message.data, frame.dlc);
+        }
+        if (s_rx_filter == CAN_RX_FILTER_OBD_RESPONSES && !is_obd_response(&frame)) {
+            continue;
+        }
+        if (xQueueSend(s_rx_frames, &frame, 0) != pdPASS) {
+            ++s_rx_handoff_dropped;
+        }
+    }
+}
 
-    uint8_t got1 = 0, got2 = 0, got3 = 0;
-    err = MCP2515_readRegisterChecked(MCP_CNF1, &got1);
-    if (err != ESP_OK) return err;
-    err = MCP2515_readRegisterChecked(MCP_CNF2, &got2);
-    if (err != ESP_OK) return err;
-    err = MCP2515_readRegisterChecked(MCP_CNF3, &got3);
-    if (err != ESP_OK) return err;
+static void can_rx_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        xSemaphoreTake(s_rx_driver_lock, portMAX_DELAY);
+        if (s_driver_installed) {
+            pump_rx_frames(CAN_RX_BATCH_SIZE);
+        }
+        xSemaphoreGive(s_rx_driver_lock);
+        vTaskDelay(pdMS_TO_TICKS(1) > 0 ? pdMS_TO_TICKS(1) : 1);
+    }
+}
 
-    ESP_LOGI(TAG, "CNF write: 0x%02X 0x%02X 0x%02X", want1, want2, want3);
-    ESP_LOGI(TAG, "CNF read:  0x%02X 0x%02X 0x%02X", got1, got2, got3);
-
-    if (got1 != want1 || got2 != want2 || got3 != want3) {
-        ESP_LOGE(TAG, "CNF readback mismatch");
-        return ESP_FAIL;
+static esp_err_t handle_alerts(uint32_t alerts)
+{
+    s_alert_history |= alerts;
+    if ((alerts & TWAI_ALERT_TX_SUCCESS) != 0U) {
+        ++s_tx_success_alert_batches;
+    }
+    if ((alerts & TWAI_ALERT_BUS_OFF) != 0U && !s_recovery_requested) {
+        ESP_LOGE(TAG, "TWAI bus-off detected; starting controller recovery");
+        const esp_err_t err = twai_initiate_recovery();
+        if (err != ESP_OK) return err;
+        s_recovery_requested = true;
+    }
+    if ((alerts & TWAI_ALERT_RECOVERY_IN_PROGRESS) != 0U) {
+        ESP_LOGW(TAG, "TWAI bus recovery in progress");
+    }
+    if ((alerts & TWAI_ALERT_BUS_RECOVERED) != 0U) {
+        s_recovery_requested = false;
+        if (s_current_mode != CAN_MODE_CONFIG) {
+            const esp_err_t err = twai_start();
+            if (err != ESP_OK) return err;
+            ESP_LOGI(TAG, "TWAI bus recovered; controller restarted");
+        }
     }
     return ESP_OK;
 }
 
-/* Loopback and initial bench listening deliberately accept all valid CAN IDs. */
-static esp_err_t configure_accept_all_rx(void)
+static esp_err_t collect_alerts(void)
 {
-    /* Loopback/bench listening intentionally disables response-ID filtering. */
-    s_rx_configuration_verified = false;
-    esp_err_t err = MCP2515_modifyRegisterChecked(
-        MCP_RXB0CTRL, RXBnCTRL_RXM_MASK, RXBnCTRL_RXM_MASK);
-    if (err != ESP_OK) return err;
+    if (!s_driver_installed) return ESP_ERR_INVALID_STATE;
+    for (;;) {
+        uint32_t alerts = 0U;
+        const esp_err_t err = twai_read_alerts(&alerts, 0);
+        if (err == ESP_ERR_TIMEOUT) {
+            return ESP_OK;
+        }
+        if (err != ESP_OK) {
+            return err;
+        }
+        if (alerts == 0U) {
+            return ESP_OK;
+        }
 
-    return MCP2515_modifyRegisterChecked(
-        MCP_RXB1CTRL, RXBnCTRL_RXM_MASK, RXBnCTRL_RXM_MASK);
+        const esp_err_t handle_err = handle_alerts(alerts);
+        if (handle_err != ESP_OK) return handle_err;
+    }
 }
 
-static esp_err_t set_hardware_mode(can_mode_t mode)
+static esp_err_t get_driver_status(twai_status_info_t *status)
 {
-    ERROR_t mcp_err;
-    switch (mode) {
-    case CAN_MODE_NORMAL:
-        mcp_err = MCP2515_setNormalMode();
-        break;
-    case CAN_MODE_LISTEN_ONLY:
-        mcp_err = MCP2515_setListenOnlyMode();
-        break;
-    case CAN_MODE_LOOPBACK:
-        mcp_err = MCP2515_setLoopbackMode();
-        break;
-    case CAN_MODE_CONFIG:
-        mcp_err = MCP2515_setConfigMode();
-        break;
-    default:
-        return ESP_ERR_INVALID_ARG;
+    xSemaphoreTake(s_rx_driver_lock, portMAX_DELAY);
+    esp_err_t err = collect_alerts();
+    if (err == ESP_OK) {
+        err = twai_get_status_info(status);
+    }
+    xSemaphoreGive(s_rx_driver_lock);
+    return err;
+}
+
+static esp_err_t uninstall_driver(void)
+{
+    if (!s_driver_installed) {
+        return ESP_OK;
     }
 
-    if (mcp_err != ERROR_OK) {
-        ESP_LOGE(TAG, "Hardware mode transition to %d failed", (int)mode);
-        s_mode_valid = false;
-        return ESP_FAIL;
+    twai_status_info_t status = {0};
+    esp_err_t err = twai_get_status_info(&status);
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    if (status.state == TWAI_STATE_RUNNING) {
+        err = twai_stop();
+        if (err != ESP_OK) {
+            return err;
+        }
+    } else if (status.state == TWAI_STATE_RECOVERING) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    err = twai_driver_uninstall();
+    if (err != ESP_OK) {
+        return err;
+    }
+
+    s_driver_installed = false;
+    s_current_mode = CAN_MODE_CONFIG;
+    s_recovery_requested = false;
+    return ESP_OK;
+}
+
+static esp_err_t install_driver(can_mode_t mode)
+{
+    twai_general_config_t general_config = TWAI_GENERAL_CONFIG_DEFAULT(
+        BOARD_CAN_TX_GPIO, BOARD_CAN_RX_GPIO,
+        mode == CAN_MODE_LISTEN_ONLY ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
+    general_config.tx_queue_len = 0U;
+    general_config.rx_queue_len = 256U;
+    general_config.alerts_enabled = CAN_TWAI_ALERT_MASK;
+
+    const twai_timing_config_t timing_250 = TWAI_TIMING_CONFIG_250KBITS();
+    const twai_timing_config_t timing_500 = TWAI_TIMING_CONFIG_500KBITS();
+    const twai_timing_config_t *timing_config =
+        s_bus_config.bitrate == CAN_BITRATE_250_KBPS ? &timing_250 : &timing_500;
+    const twai_filter_config_t filter_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+
+    esp_err_t err = twai_driver_install(&general_config, timing_config, &filter_config);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "TWAI driver install failed: %s", esp_err_to_name(err));
+        return err;
+    }
+    s_driver_installed = true;
+
+    err = twai_start();
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "TWAI driver start failed: %s", esp_err_to_name(err));
+        const esp_err_t uninstall_err = twai_driver_uninstall();
+        if (uninstall_err != ESP_OK) {
+            ESP_LOGE(TAG, "TWAI cleanup after start failure failed: %s",
+                     esp_err_to_name(uninstall_err));
+        } else {
+            s_driver_installed = false;
+        }
+        return err;
     }
 
     s_current_mode = mode;
-    s_mode_valid = true;
-    ESP_LOGI(TAG, "CAN mode %d verified by MCP2515", (int)mode);
-    return ESP_OK;
-}
-
-/* Abort queued TX requests before entering a mode in which sending is forbidden. */
-static esp_err_t abort_pending_transmissions(void)
-{
-    const REGISTER_t tx_ctrl_regs[] = {MCP_TXB0CTRL, MCP_TXB1CTRL, MCP_TXB2CTRL};
-    bool pending = false;
-
-    for (size_t i = 0; i < sizeof(tx_ctrl_regs) / sizeof(tx_ctrl_regs[0]); ++i) {
-        uint8_t ctrl = 0;
-        esp_err_t err = MCP2515_readRegisterChecked(tx_ctrl_regs[i], &ctrl);
-        if (err != ESP_OK) return err;
-        if ((ctrl & TXB_TXREQ) != 0) pending = true;
-    }
-
-    if (!pending) return ESP_OK;
-
-    esp_err_t err = MCP2515_modifyRegisterChecked(MCP_CANCTRL, CANCTRL_ABAT, CANCTRL_ABAT);
-    if (err != ESP_OK) return err;
-
-    bool still_pending = true;
-    for (int attempt = 0; attempt < 10; ++attempt) {
-        still_pending = false;
-        for (size_t i = 0; i < sizeof(tx_ctrl_regs) / sizeof(tx_ctrl_regs[0]); ++i) {
-            uint8_t ctrl = 0;
-            err = MCP2515_readRegisterChecked(tx_ctrl_regs[i], &ctrl);
-            if (err != ESP_OK) {
-                (void)MCP2515_modifyRegisterChecked(MCP_CANCTRL, CANCTRL_ABAT, 0);
-                return err;
-            }
-            if ((ctrl & TXB_TXREQ) != 0) still_pending = true;
-        }
-        if (!still_pending) break;
-        vTaskDelay(1);
-    }
-
-    esp_err_t clear_err = MCP2515_modifyRegisterChecked(MCP_CANCTRL, CANCTRL_ABAT, 0);
-    if (clear_err != ESP_OK) return clear_err;
-    if (still_pending) {
-        ESP_LOGE(TAG, "Could not abort pending MCP2515 transmissions before mode change");
-        return ESP_ERR_TIMEOUT;
-    }
-
-    ESP_LOGW(TAG, "Pending MCP2515 TX request(s) aborted before mode change");
+    s_alert_history = 0U;
+    s_tx_success_alert_batches = 0U;
+    s_rx_handoff_dropped = 0U;
+    s_recovery_requested = false;
+    ESP_LOGI(TAG, "TWAI running at %lu kbit/s TX=GPIO%d RX=GPIO%d mode=%s",
+             (unsigned long)(s_bus_config.bitrate / 1000U),
+             BOARD_CAN_TX_GPIO, BOARD_CAN_RX_GPIO,
+             mode == CAN_MODE_LISTEN_ONLY ? "listen-only" : "normal");
     return ESP_OK;
 }
 
 esp_err_t can_init_with_config(const can_bus_config_t *config)
 {
-    if (!bus_config_is_valid(config)) return ESP_ERR_INVALID_ARG;
-    if (s_inited) return ESP_OK;
+    if (!bus_config_is_valid(config)) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    if (s_initialized) {
+        return ESP_OK;
+    }
 
     s_bus_config = *config;
-    if (MCP2515_init() != ERROR_OK) {
-        ESP_LOGE(TAG, "MCP2515_init failed");
+    s_rx_filter = CAN_RX_FILTER_ACCEPT_ALL;
+    s_current_mode = CAN_MODE_CONFIG;
+    s_rx_driver_lock = xSemaphoreCreateMutex();
+    if (s_rx_driver_lock == NULL) {
         return ESP_ERR_NO_MEM;
     }
-
-    spi_bus_config_t bus_cfg = {
-        .miso_io_num = BOARD_MCP2515_PIN_MISO,
-        .mosi_io_num = BOARD_MCP2515_PIN_MOSI,
-        .sclk_io_num = BOARD_MCP2515_PIN_SCK,
-        .quadwp_io_num = -1,
-        .quadhd_io_num = -1,
-        .max_transfer_sz = 0,
-    };
-
-    esp_err_t err = spi_bus_initialize(BOARD_MCP2515_SPI_HOST, &bus_cfg, SPI_DMA_CH_AUTO);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "spi_bus_initialize failed: %s", esp_err_to_name(err));
-        return err;
+    s_rx_frames = xQueueCreate(CAN_RX_HANDOFF_LENGTH, sizeof(can_frame_t));
+    if (s_rx_frames == NULL) {
+        vSemaphoreDelete(s_rx_driver_lock);
+        s_rx_driver_lock = NULL;
+        return ESP_ERR_NO_MEM;
     }
-
-    spi_device_interface_config_t dev_cfg = {
-        .mode = BOARD_MCP2515_SPI_MODE,
-        .clock_speed_hz = (int)spi_clock_hz(),
-        .spics_io_num = BOARD_MCP2515_PIN_CS,
-        .queue_size = 8,
-    };
-
-    err = spi_bus_add_device(BOARD_MCP2515_SPI_HOST, &dev_cfg, &MCP2515_Object->spi);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "spi_bus_add_device failed: %s", esp_err_to_name(err));
-        return err;
+    if (xTaskCreate(can_rx_task, "can_rx", 3072, NULL, 7, NULL) != pdPASS) {
+        vQueueDelete(s_rx_frames);
+        vSemaphoreDelete(s_rx_driver_lock);
+        s_rx_frames = NULL;
+        s_rx_driver_lock = NULL;
+        return ESP_ERR_NO_MEM;
     }
-
-    ESP_LOGI(TAG, "SPI host=%d SCK=%d MOSI=%d MISO=%d CS=%d hz=%lu mode=%d",
-             (int)BOARD_MCP2515_SPI_HOST,
-             BOARD_MCP2515_PIN_SCK,
-             BOARD_MCP2515_PIN_MOSI,
-             BOARD_MCP2515_PIN_MISO,
-             BOARD_MCP2515_PIN_CS,
-             (unsigned long)spi_clock_hz(),
-             BOARD_MCP2515_SPI_MODE);
-
-    if (MCP2515_reset() != ERROR_OK) {
-        ESP_LOGE(TAG, "MCP2515_reset failed");
-        return ESP_FAIL;
-    }
-
-    if (MCP2515_setConfigMode() != ERROR_OK) {
-        ESP_LOGE(TAG, "setConfigMode failed");
-        return ESP_FAIL;
-    }
-
-    err = write_and_verify_cnf(&s_bus_config);
-    if (err != ESP_OK) return err;
-
-    s_current_mode = CAN_MODE_CONFIG;
-    s_mode_valid = true;
-    s_rx_configuration_verified = false;
-    s_inited = true;
-    ESP_LOGI(TAG, "can_init OK; controller left in Configuration mode");
+    s_initialized = true;
+    ESP_LOGI(TAG, "CAN configured; TWAI remains stopped until a mode is selected");
     return ESP_OK;
 }
 
 esp_err_t can_init(void)
 {
-    can_bus_config_t config = {
+    const can_bus_config_t config = {
         .bitrate =
 #if defined(CONFIG_OBD_CAN_BITRATE_250K) && CONFIG_OBD_CAN_BITRATE_250K
             CAN_BITRATE_250_KBPS,
@@ -275,14 +305,15 @@ esp_err_t can_init(void)
 
 esp_err_t can_reconfigure(const can_bus_config_t *config)
 {
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (!bus_config_is_valid(config)) return ESP_ERR_INVALID_ARG;
-    if (s_current_mode != CAN_MODE_CONFIG) return ESP_ERR_INVALID_STATE;
+    if (!s_initialized || s_current_mode != CAN_MODE_CONFIG || s_driver_installed) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (!bus_config_is_valid(config)) {
+        return ESP_ERR_INVALID_ARG;
+    }
 
-    esp_err_t err = write_and_verify_cnf(config);
-    if (err != ESP_OK) return err;
     s_bus_config = *config;
-    s_rx_configuration_verified = false;
+    s_rx_filter = CAN_RX_FILTER_ACCEPT_ALL;
     ESP_LOGI(TAG, "CAN configuration updated: bitrate=%lu id-format=%s",
              (unsigned long)config->bitrate,
              config->extended_ids ? "29-bit" : "11-bit");
@@ -291,436 +322,272 @@ esp_err_t can_reconfigure(const can_bus_config_t *config)
 
 esp_err_t can_get_config(can_bus_config_t *config)
 {
-    if (!s_inited) return ESP_ERR_INVALID_STATE;
-    if (config == NULL) return ESP_ERR_INVALID_ARG;
+    if (!s_initialized) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (config == NULL) {
+        return ESP_ERR_INVALID_ARG;
+    }
     *config = s_bus_config;
     return ESP_OK;
 }
 
 esp_err_t can_set_mode(can_mode_t mode)
 {
-    if (!s_inited) return ESP_ERR_INVALID_STATE;
-    if (mode != CAN_MODE_NORMAL && mode != CAN_MODE_LISTEN_ONLY &&
-        mode != CAN_MODE_LOOPBACK && mode != CAN_MODE_CONFIG) {
-        return ESP_ERR_INVALID_ARG;
-    }
-
-    /* If the previous transition failed, first recover to a known safe state. */
-    if (!s_mode_valid) {
-        esp_err_t recover_err = set_hardware_mode(CAN_MODE_CONFIG);
-        if (recover_err != ESP_OK) return recover_err;
-    }
-    if (mode == CAN_MODE_NORMAL && !s_rx_configuration_verified) {
-        ESP_LOGE(TAG, "Refusing Normal mode: configure and verify RX acceptance mode first");
+    if (!s_initialized) {
         return ESP_ERR_INVALID_STATE;
     }
-    if (mode == s_current_mode) return ESP_OK;
-
-    /* If leaving a transmit-capable mode, don't let a queued frame surprise us later. */
-    if ((s_current_mode == CAN_MODE_NORMAL || s_current_mode == CAN_MODE_LOOPBACK) &&
-        mode != s_current_mode) {
-        esp_err_t err = abort_pending_transmissions();
-        if (err != ESP_OK) return err;
+    if (mode != CAN_MODE_NORMAL && mode != CAN_MODE_LISTEN_ONLY &&
+        mode != CAN_MODE_CONFIG) {
+        return ESP_ERR_INVALID_ARG;
     }
-
-    /* RX configuration and one-shot TX settings are changed in Configuration mode. */
-    if ((mode == CAN_MODE_LOOPBACK || mode == CAN_MODE_NORMAL) &&
-        s_current_mode != CAN_MODE_CONFIG) {
-        esp_err_t err = set_hardware_mode(CAN_MODE_CONFIG);
-        if (err != ESP_OK) return err;
+    if (mode == s_current_mode) {
+        return ESP_OK;
     }
-
-    /* Phase 1 uses one-shot transmission; failed attempts are retried by the scheduler. */
-    if (mode == CAN_MODE_NORMAL) {
-        esp_err_t err = MCP2515_modifyRegisterChecked(
-            MCP_CANCTRL, CANCTRL_OSM, CANCTRL_OSM);
-        if (err != ESP_OK) return err;
-        uint8_t canctrl = 0U;
-        err = MCP2515_readRegisterChecked(MCP_CANCTRL, &canctrl);
-        if (err != ESP_OK) return err;
-        if ((canctrl & CANCTRL_OSM) == 0U) {
-            ESP_LOGE(TAG, "Refusing Normal mode: MCP2515 one-shot setting did not verify");
-            return ESP_ERR_INVALID_STATE;
-        }
+    xSemaphoreTake(s_rx_driver_lock, portMAX_DELAY);
+    esp_err_t err = uninstall_driver();
+    if (err != ESP_OK) {
+        xSemaphoreGive(s_rx_driver_lock);
+        return err;
     }
-
-    if (mode == CAN_MODE_LOOPBACK) {
-        esp_err_t err = configure_accept_all_rx();
-        if (err != ESP_OK) return err;
+    xQueueReset(s_rx_frames);
+    s_current_mode = CAN_MODE_CONFIG;
+    if (mode == CAN_MODE_CONFIG) {
+        xSemaphoreGive(s_rx_driver_lock);
+        return ESP_OK;
     }
-
-    return set_hardware_mode(mode);
+    err = install_driver(mode);
+    xSemaphoreGive(s_rx_driver_lock);
+    return err;
 }
+
+static bool can_retry_after_failure(const twai_status_info_t *before,
+                                    const twai_status_info_t *after,
+                                    unsigned attempt)
+{
+    return after->state == TWAI_STATE_RUNNING &&
+           after->arb_lost_count != before->arb_lost_count &&
+           after->bus_error_count == before->bus_error_count &&
+           attempt < CAN_TX_MAX_ATTEMPTS - 1U;
+}
+
+#if defined(CONFIG_OBD_RUN_PROTOCOL_TESTS) && CONFIG_OBD_RUN_PROTOCOL_TESTS
+bool can_driver_test_retry_allowed(uint32_t before_arbitration,
+                                   uint32_t after_arbitration,
+                                   uint32_t before_bus_errors,
+                                   uint32_t after_bus_errors,
+                                   bool running, unsigned attempt)
+{
+    const twai_status_info_t before = {
+        .arb_lost_count = before_arbitration,
+        .bus_error_count = before_bus_errors,
+    };
+    const twai_status_info_t after = {
+        .state = running ? TWAI_STATE_RUNNING : TWAI_STATE_BUS_OFF,
+        .arb_lost_count = after_arbitration,
+        .bus_error_count = after_bus_errors,
+    };
+    return can_retry_after_failure(&before, &after, attempt);
+}
+#endif
 
 esp_err_t can_send(const can_frame_t *frame)
 {
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (frame == NULL) return ESP_ERR_INVALID_ARG;
-    if (frame->dlc > 8) return ESP_ERR_INVALID_ARG;
-    if ((!frame->extended && frame->id > CAN_SFF_MASK) ||
-        (frame->extended && frame->id > CAN_EFF_MASK)) return ESP_ERR_INVALID_ARG;
-
-    /* Loopback is allowed for self-test; real transmission requires Normal mode. */
-    if (s_current_mode != CAN_MODE_NORMAL && s_current_mode != CAN_MODE_LOOPBACK) {
-        ESP_LOGW(TAG, "can_send rejected in mode %d", (int)s_current_mode);
+    if (!s_initialized || !s_driver_installed || s_current_mode != CAN_MODE_NORMAL) {
         return ESP_ERR_INVALID_STATE;
     }
+    if (frame == NULL || frame->dlc > TWAI_FRAME_MAX_DLC ||
+        (!frame->extended && frame->id > TWAI_STD_ID_MASK) ||
+        (frame->extended && frame->id > TWAI_EXT_ID_MASK)) {
+        return ESP_ERR_INVALID_ARG;
+    }
 
-    CAN_FRAME_t mcp_frame;
-    memset(mcp_frame, 0, sizeof(mcp_frame));
-    if (frame->rtr) return ESP_ERR_NOT_SUPPORTED;
-    mcp_frame->can_id = frame->extended
-        ? (frame->id | CAN_EFF_FLAG) : (frame->id & CAN_SFF_MASK);
-    mcp_frame->can_dlc = frame->dlc;
-    memcpy(mcp_frame->data, frame->data, frame->dlc);
+    twai_message_t message = {
+        .flags = TWAI_MSG_FLAG_SS |
+                 (frame->extended ? TWAI_MSG_FLAG_EXTD : TWAI_MSG_FLAG_NONE) |
+                 (frame->rtr ? TWAI_MSG_FLAG_RTR : TWAI_MSG_FLAG_NONE),
+        .identifier = frame->id,
+        .data_length_code = frame->dlc,
+    };
+    if (!frame->rtr) {
+        memcpy(message.data, frame->data, frame->dlc);
+    }
 
-    return map_mcp_error(MCP2515_sendMessageAfterCtrlCheck(mcp_frame));
+    for (unsigned attempt = 0; attempt < CAN_TX_MAX_ATTEMPTS; ++attempt) {
+        twai_status_info_t before = {0};
+        esp_err_t err = get_driver_status(&before);
+        if (err != ESP_OK) return err;
+        if (before.state != TWAI_STATE_RUNNING || before.msgs_to_tx != 0U) {
+            return ESP_ERR_INVALID_STATE;
+        }
+        err = twai_transmit(&message, 0);
+        if (err != ESP_OK) return err;
+
+        const TickType_t start = xTaskGetTickCount();
+        const TickType_t timeout = pdMS_TO_TICKS(CAN_TX_WAIT_MS);
+        uint32_t tx_alerts = 0U;
+        for (;;) {
+            const TickType_t elapsed = xTaskGetTickCount() - start;
+            const TickType_t wait = elapsed < timeout ? timeout - elapsed : 0;
+            uint32_t alerts = 0U;
+            err = twai_read_alerts(&alerts, wait);
+            if (err == ESP_ERR_TIMEOUT) break;
+            if (err != ESP_OK) {
+                ESP_LOGE(TAG, "Reading TX completion alert failed: %s", esp_err_to_name(err));
+                break;
+            }
+            xSemaphoreTake(s_rx_driver_lock, portMAX_DELAY);
+            err = handle_alerts(alerts);
+            xSemaphoreGive(s_rx_driver_lock);
+            if (err != ESP_OK) break;
+            tx_alerts |= alerts & (TWAI_ALERT_TX_SUCCESS | TWAI_ALERT_TX_FAILED);
+            if (tx_alerts != 0U || (alerts & TWAI_ALERT_BUS_OFF) != 0U) break;
+        }
+
+        if (err == ESP_OK && tx_alerts == TWAI_ALERT_TX_SUCCESS) {
+            return ESP_OK;
+        }
+        if (err == ESP_OK && tx_alerts == TWAI_ALERT_TX_FAILED) {
+            twai_status_info_t after = {0};
+            err = get_driver_status(&after);
+            if (err != ESP_OK) return err;
+            if (can_retry_after_failure(&before, &after, attempt)) {
+                ESP_LOGW(TAG, "TX arbitration lost; retry %u/%u",
+                         attempt + 2U, CAN_TX_MAX_ATTEMPTS);
+                continue;
+            }
+            return ESP_FAIL;
+        }
+
+        /* A pending single-shot frame must not outlive its transaction. */
+        xSemaphoreTake(s_rx_driver_lock, portMAX_DELAY);
+        twai_status_info_t status = {0};
+        esp_err_t reset_err = twai_get_status_info(&status);
+        if (reset_err == ESP_OK && status.state == TWAI_STATE_RUNNING) {
+            reset_err = twai_stop();
+            if (reset_err == ESP_OK) {
+                pump_rx_frames(256U);
+                reset_err = twai_start();
+            }
+        }
+        xSemaphoreGive(s_rx_driver_lock);
+        if (reset_err != ESP_OK) {
+            ESP_LOGE(TAG, "Could not abort uncertain TX: %s", esp_err_to_name(reset_err));
+            return reset_err;
+        }
+        ESP_LOGE(TAG, "TX completion uncertain; controller stopped if running, not retried");
+        return err != ESP_OK && err != ESP_ERR_TIMEOUT ? err : ESP_ERR_TIMEOUT;
+    }
+    return ESP_FAIL;
 }
 
 esp_err_t can_available(bool *available)
 {
-    if (!s_inited) return ESP_ERR_INVALID_STATE;
-    if (available == NULL) return ESP_ERR_INVALID_ARG;
-
-    uint8_t stat = 0;
-    esp_err_t err = MCP2515_getStatusChecked(&stat);
-    if (err != ESP_OK) {
-        *available = false;
-        return err;
+    if (!s_initialized || !s_driver_installed) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (available == NULL) {
+        return ESP_ERR_INVALID_ARG;
     }
 
-    *available = (stat & STAT_RXIF_MASK) != 0;
+    twai_status_info_t status = {0};
+    const esp_err_t err = get_driver_status(&status);
+    if (err != ESP_OK) {
+        return err;
+    }
+    *available = uxQueueMessagesWaiting(s_rx_frames) > 0U;
     return ESP_OK;
 }
 
 esp_err_t can_receive(can_frame_t *frame)
 {
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (frame == NULL) return ESP_ERR_INVALID_ARG;
-
-    uint8_t stat = 0;
-    esp_err_t err = MCP2515_getStatusChecked(&stat);
-    if (err != ESP_OK) return err;
-
-    RXBn_t rx_buffer;
-    if ((stat & STAT_RX0IF) != 0) {
-        rx_buffer = RXB0;
-    } else if ((stat & STAT_RX1IF) != 0) {
-        rx_buffer = RXB1;
-    } else {
-        return ESP_ERR_NOT_FOUND;
+    if (!s_initialized || !s_driver_installed ||
+        s_current_mode == CAN_MODE_CONFIG) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    if (frame == NULL) {
+        return ESP_ERR_INVALID_ARG;
     }
 
-    CAN_FRAME_t mcp_frame;
-    memset(mcp_frame, 0, sizeof(mcp_frame));
-    ERROR_t mcp_err = MCP2515_readMessage(rx_buffer, mcp_frame);
-    if (mcp_err != ERROR_OK) return map_mcp_error(mcp_err);
-    if (mcp_frame->can_dlc > sizeof(frame->data)) return ESP_FAIL;
+    xSemaphoreTake(s_rx_driver_lock, portMAX_DELAY);
+    esp_err_t err = collect_alerts();
+    xSemaphoreGive(s_rx_driver_lock);
+    if (err != ESP_OK) {
+        return err;
+    }
 
-    memset(frame, 0, sizeof(*frame));
-    frame->extended = (mcp_frame->can_id & CAN_EFF_FLAG) != 0;
-    frame->rtr = (mcp_frame->can_id & CAN_RTR_FLAG) != 0;
-    frame->id = mcp_frame->can_id & (frame->extended ? CAN_EFF_MASK : CAN_SFF_MASK);
-    frame->dlc = mcp_frame->can_dlc;
-    memcpy(frame->data, mcp_frame->data, frame->dlc);
-    return ESP_OK;
+    return xQueueReceive(s_rx_frames, frame, 0) == pdPASS
+        ? ESP_OK : ESP_ERR_NOT_FOUND;
 }
 
 esp_err_t can_read_diagnostics(can_diagnostics_t *diagnostics)
 {
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (diagnostics == NULL) return ESP_ERR_INVALID_ARG;
-
-    memset(diagnostics, 0, sizeof(*diagnostics));
-    esp_err_t err = MCP2515_readRegisterChecked(MCP_CANSTAT, &diagnostics->canstat);
-    if (err != ESP_OK) return err;
-    err = MCP2515_readRegisterChecked(MCP_EFLG, &diagnostics->eflg);
-    if (err != ESP_OK) return err;
-    err = MCP2515_readRegisterChecked(MCP_TEC, &diagnostics->tec);
-    if (err != ESP_OK) return err;
-    err = MCP2515_readRegisterChecked(MCP_REC, &diagnostics->rec);
-    if (err != ESP_OK) return err;
-
-    const REGISTER_t tx_regs[] = {MCP_TXB0CTRL, MCP_TXB1CTRL, MCP_TXB2CTRL};
-    for (uint8_t i = 0; i < 3; ++i) {
-        uint8_t ctrl = 0;
-        err = MCP2515_readRegisterChecked(tx_regs[i], &ctrl);
-        if (err != ESP_OK) return err;
-        if ((ctrl & TXB_TXREQ) != 0) {
-            diagnostics->txreq_mask |= (uint8_t)(1U << i);
-        }
-    }
-    return ESP_OK;
-}
-
-esp_err_t can_read_and_clear_rx_overflow(uint8_t *overflow_flags)
-{
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (overflow_flags == NULL) return ESP_ERR_INVALID_ARG;
-    *overflow_flags = 0;
-
-    uint8_t eflg = 0;
-    esp_err_t err = MCP2515_readRegisterChecked(MCP_EFLG, &eflg);
-    if (err != ESP_OK) return err;
-
-    const uint8_t observed = (uint8_t)(eflg & ((uint8_t)EFLG_RX0OVR | (uint8_t)EFLG_RX1OVR));
-    if (observed == 0) return ESP_OK;
-
-    err = MCP2515_modifyRegisterChecked(MCP_EFLG, observed, 0);
-    if (err != ESP_OK) return err;
-
-    *overflow_flags = observed;
-    return ESP_OK;
-}
-
-esp_err_t can_read_and_clear_message_error(bool *message_error)
-{
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (message_error == NULL) return ESP_ERR_INVALID_ARG;
-    *message_error = false;
-
-    uint8_t flags = 0U;
-    esp_err_t err = MCP2515_readRegisterChecked(MCP_CANINTF, &flags);
-    if (err != ESP_OK) return err;
-    if ((flags & (uint8_t)CANINTF_MERRF) == 0U) return ESP_OK;
-
-    err = MCP2515_modifyRegisterChecked(MCP_CANINTF,
-                                        (uint8_t)CANINTF_MERRF, 0U);
-    if (err != ESP_OK) return err;
-    *message_error = true;
-    return ESP_OK;
-}
-
-/*
- * Accept all valid standard and extended frames while the discovery state
- * machine is in Listen-Only mode. Active OBD probing installs response filters
- * before entering Normal mode.
- */
-esp_err_t can_configure_diagnostic_accept_all_rx(void)
-{
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (s_current_mode != CAN_MODE_CONFIG) {
-        ESP_LOGE(TAG, "Accept-all RX mode can only be configured in Configuration mode");
+    if (!s_initialized || !s_driver_installed) {
         return ESP_ERR_INVALID_STATE;
     }
-
-    s_rx_configuration_verified = false;
-
-    /* Drain the two hardware RX buffers so startup Listen-Only frames are not
-     * mistaken for frames captured after diagnostic Normal mode begins. */
-    uint32_t stale_frames = 0;
-    for (int i = 0; i < 2; ++i) {
-        bool available = false;
-        esp_err_t err = can_available(&available);
-        if (err != ESP_OK) return err;
-        if (!available) break;
-
-        can_frame_t stale = {0};
-        err = can_receive(&stale);
-        if (err != ESP_OK) return err;
-        ++stale_frames;
+    if (diagnostics == NULL) {
+        return ESP_ERR_INVALID_ARG;
     }
 
-    esp_err_t err = MCP2515_modifyRegisterChecked(
-        MCP_RXB0CTRL, RXBnCTRL_RXM_MASK, RXBnCTRL_RXM_MASK);
-    if (err != ESP_OK) return err;
-    err = MCP2515_modifyRegisterChecked(
-        MCP_RXB1CTRL, RXBnCTRL_RXM_MASK, RXBnCTRL_RXM_MASK);
-    if (err != ESP_OK) return err;
+    twai_status_info_t status = {0};
+    const esp_err_t err = get_driver_status(&status);
+    if (err != ESP_OK) {
+        return err;
+    }
 
-    uint8_t rx0ctrl = 0;
-    uint8_t rx1ctrl = 0;
-    err = MCP2515_readRegisterChecked(MCP_RXB0CTRL, &rx0ctrl);
-    if (err != ESP_OK) return err;
-    err = MCP2515_readRegisterChecked(MCP_RXB1CTRL, &rx1ctrl);
-    if (err != ESP_OK) return err;
-
-    if ((rx0ctrl & RXBnCTRL_RXM_MASK) != RXBnCTRL_RXM_MASK ||
-        (rx1ctrl & RXBnCTRL_RXM_MASK) != RXBnCTRL_RXM_MASK) {
-        ESP_LOGE(TAG,
-                 "Diagnostic accept-all RX readback mismatch RXB0CTRL=0x%02X RXB1CTRL=0x%02X",
-                 rx0ctrl, rx1ctrl);
+    memset(diagnostics, 0, sizeof(*diagnostics));
+    switch (status.state) {
+    case TWAI_STATE_STOPPED:
+        diagnostics->state = CAN_CONTROLLER_STOPPED;
+        break;
+    case TWAI_STATE_RUNNING:
+        diagnostics->state = CAN_CONTROLLER_RUNNING;
+        break;
+    case TWAI_STATE_BUS_OFF:
+        diagnostics->state = CAN_CONTROLLER_BUS_OFF;
+        break;
+    case TWAI_STATE_RECOVERING:
+        diagnostics->state = CAN_CONTROLLER_RECOVERING;
+        break;
+    default:
         return ESP_FAIL;
     }
-
-    s_rx_configuration_verified = true;
-    ESP_LOGI(TAG,
-             "CAN discovery RX enabled: accepting standard + extended CAN IDs; flushed %lu stale frame(s)",
-             (unsigned long)stale_frames);
+    diagnostics->tx_queue_depth = status.msgs_to_tx;
+    diagnostics->rx_queue_depth = status.msgs_to_rx;
+    diagnostics->rx_handoff_queue_depth = uxQueueMessagesWaiting(s_rx_frames);
+    xSemaphoreTake(s_rx_driver_lock, portMAX_DELAY);
+    diagnostics->rx_handoff_dropped_count = s_rx_handoff_dropped;
+    xSemaphoreGive(s_rx_driver_lock);
+    diagnostics->tx_error_counter = status.tx_error_counter;
+    diagnostics->rx_error_counter = status.rx_error_counter;
+    diagnostics->tx_failed_count = status.tx_failed_count;
+    diagnostics->tx_success_alert_batches = s_tx_success_alert_batches;
+    diagnostics->rx_missed_count = status.rx_missed_count;
+    diagnostics->rx_overrun_count = status.rx_overrun_count;
+    diagnostics->arbitration_lost_count = status.arb_lost_count;
+    diagnostics->bus_error_count = status.bus_error_count;
+    diagnostics->alerts = s_alert_history;
     return ESP_OK;
 }
 
 esp_err_t can_configure_obd_response_filters(void)
 {
-    if (!s_inited || !s_mode_valid) return ESP_ERR_INVALID_STATE;
-    if (s_current_mode != CAN_MODE_CONFIG) {
-        ESP_LOGE(TAG, "OBD response filters can only be configured in Configuration mode");
+    if (!s_initialized || s_current_mode != CAN_MODE_CONFIG || s_driver_installed) {
         return ESP_ERR_INVALID_STATE;
     }
-
-    s_rx_configuration_verified = false;
-
-    const bool extended = s_bus_config.extended_ids;
-    const uint32_t mask = extended ? 0x1FFFFF00U : 0x7F8U;
-    const uint32_t filter_id = extended ? 0x18DAF100U : 0x7E8U;
-    uint8_t expected_filter[4] = {0};
-    uint8_t expected_mask[4] = {0};
-    MCP2515_prepareId(expected_filter, extended, filter_id);
-    MCP2515_prepareId(expected_mask, extended, mask);
-
-    /*
-     * For 11-bit OBD, 0x7F8 matches 0x7E8-0x7EF. For 29-bit OBD,
-     * 0x1FFFFF00 matches the standard 0x18DAF1xx response family.
-     */
-    if (MCP2515_setFilterMask(MASK0, extended, mask) != ERROR_OK ||
-        MCP2515_setFilterMask(MASK1, extended, mask) != ERROR_OK) {
-        ESP_LOGE(TAG, "Failed to configure OBD response acceptance masks");
-        return ESP_FAIL;
-    }
-    esp_err_t err = ESP_OK;
-
-    const RXF_t filter_ids[] = {RXF0, RXF1, RXF2, RXF3, RXF4, RXF5};
-    const REGISTER_t filter_registers[] = {
-        MCP_RXF0SIDH, MCP_RXF1SIDH, MCP_RXF2SIDH,
-        MCP_RXF3SIDH, MCP_RXF4SIDH, MCP_RXF5SIDH
-    };
-    for (size_t i = 0; i < sizeof(filter_ids) / sizeof(filter_ids[0]); ++i) {
-        if (MCP2515_setFilter(filter_ids[i], extended, filter_id) != ERROR_OK) {
-            ESP_LOGE(TAG, "Failed to configure OBD response filter %u", (unsigned)i);
-            return ESP_FAIL;
-        }
-        for (uint8_t offset = 0; offset < 4; ++offset) {
-            uint8_t value = 0;
-            err = MCP2515_readRegisterChecked(
-                (REGISTER_t)((uint8_t)filter_registers[i] + offset), &value);
-            if (err != ESP_OK) return err;
-            if (value != expected_filter[offset]) {
-                ESP_LOGE(TAG, "RXF%u readback mismatch at offset %u: got 0x%02X expected 0x%02X",
-                         (unsigned)i, (unsigned)offset, value, expected_filter[offset]);
-                return ESP_FAIL;
-            }
-        }
-    }
-
-    /* Verify both mask registers at register level. */
-    const REGISTER_t mask_registers[] = {MCP_RXM0SIDH, MCP_RXM1SIDH};
-    for (size_t i = 0; i < sizeof(mask_registers) / sizeof(mask_registers[0]); ++i) {
-        for (uint8_t offset = 0; offset < 4; ++offset) {
-            uint8_t value = 0;
-            err = MCP2515_readRegisterChecked(
-                (REGISTER_t)((uint8_t)mask_registers[i] + offset), &value);
-            if (err != ESP_OK) return err;
-            /* RXMnSIDL bit 3 is unimplemented and always reads as zero. */
-            const uint8_t implemented_bits =
-                extended && offset == 1U ? (uint8_t)~0x08U : 0xFFU;
-            if ((value & implemented_bits) !=
-                (expected_mask[offset] & implemented_bits)) {
-                ESP_LOGE(TAG, "RXM%u readback mismatch at offset %u: got 0x%02X expected 0x%02X",
-                         (unsigned)i, (unsigned)offset, value, expected_mask[offset]);
-                return ESP_FAIL;
-            }
-        }
-    }
-
-    /* RXM=00 enables the acceptance filters. RXB0 rollover allows RX1 to share capacity. */
-    err = MCP2515_modifyRegisterChecked(
-        MCP_RXB0CTRL,
-        RXBnCTRL_RXM_MASK | RXB0CTRL_BUKT | RXB0CTRL_FILHIT_MASK,
-        RXB0CTRL_BUKT);
-    if (err != ESP_OK) return err;
-    err = MCP2515_modifyRegisterChecked(
-        MCP_RXB1CTRL,
-        RXBnCTRL_RXM_MASK | RXB1CTRL_FILHIT_MASK,
-        0);
-    if (err != ESP_OK) return err;
-
-    uint8_t rx0ctrl = 0;
-    uint8_t rx1ctrl = 0;
-    err = MCP2515_readRegisterChecked(MCP_RXB0CTRL, &rx0ctrl);
-    if (err != ESP_OK) return err;
-    err = MCP2515_readRegisterChecked(MCP_RXB1CTRL, &rx1ctrl);
-    if (err != ESP_OK) return err;
-    if ((rx0ctrl & RXBnCTRL_RXM_MASK) != 0 ||
-        (rx1ctrl & RXBnCTRL_RXM_MASK) != 0 ||
-        (rx0ctrl & RXB0CTRL_BUKT) == 0) {
-        ESP_LOGE(TAG, "OBD filter mode readback mismatch RXB0CTRL=0x%02X RXB1CTRL=0x%02X",
-                 rx0ctrl, rx1ctrl);
-        return ESP_FAIL;
-    }
-
-    s_rx_configuration_verified = true;
-    ESP_LOGI(TAG, "OBD RX filters verified: %s response family, mask=0x%08lX",
-             extended ? "29-bit 0x18DAF1xx" : "11-bit 0x7E8-0x7EF",
-             (unsigned long)mask);
+    s_rx_filter = CAN_RX_FILTER_OBD_RESPONSES;
+    ESP_LOGI(TAG, "Software OBD response filtering enabled for %s identifiers",
+             s_bus_config.extended_ids ? "29-bit 0x18DAF1xx" :
+             "11-bit 0x7E8-0x7EF and 0x610-0x61F");
     return ESP_OK;
 }
 
-esp_err_t can_run_self_test(void)
+esp_err_t can_configure_diagnostic_accept_all_rx(void)
 {
-    if (!s_inited) return ESP_ERR_INVALID_STATE;
-
-    if (s_current_mode != CAN_MODE_CONFIG) {
-        esp_err_t err = can_set_mode(CAN_MODE_CONFIG);
-        if (err != ESP_OK) return err;
+    if (!s_initialized || s_current_mode != CAN_MODE_CONFIG || s_driver_installed) {
+        return ESP_ERR_INVALID_STATE;
     }
-
-    esp_err_t err = write_and_verify_cnf(&s_bus_config);
-    if (err != ESP_OK) return err;
-
-    err = can_set_mode(CAN_MODE_LOOPBACK);
-    if (err != ESP_OK) return err;
-
-    can_frame_t tx = {
-        .id = BOARD_CAN_LOOPBACK_TEST_ID,
-        .dlc = 8,
-        .extended = false,
-        .data = {0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02, 0x03, 0x04},
-    };
-
-    /* There are only two RX buffers; drain stale frames without an unbounded loop. */
-    for (int i = 0; i < 2; ++i) {
-        bool available = false;
-        err = can_available(&available);
-        if (err != ESP_OK) return err;
-        if (!available) break;
-        can_frame_t dump;
-        err = can_receive(&dump);
-        if (err != ESP_OK) return err;
-    }
-
-    err = can_send(&tx);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "loopback TX failed: %s", esp_err_to_name(err));
-        return err;
-    }
-
-    can_frame_t rx;
-    bool got = false;
-    for (int i = 0; i < 100; ++i) {
-        err = can_receive(&rx);
-        if (err == ESP_OK) {
-            got = true;
-            break;
-        }
-        if (err != ESP_ERR_NOT_FOUND) {
-            ESP_LOGE(TAG, "loopback RX error: %s", esp_err_to_name(err));
-            return err;
-        }
-        vTaskDelay(1);
-    }
-
-    if (!got) {
-        ESP_LOGE(TAG, "loopback RX timeout");
-        return ESP_ERR_TIMEOUT;
-    }
-
-    if (rx.id != tx.id || rx.dlc != tx.dlc || rx.extended != tx.extended ||
-        memcmp(rx.data, tx.data, tx.dlc) != 0) {
-        ESP_LOGE(TAG, "loopback payload mismatch id=0x%lX dlc=%u",
-                 (unsigned long)rx.id, rx.dlc);
-        return ESP_FAIL;
-    }
-
-    ESP_LOGI(TAG, "loopback self-test OK id=0x%03lX", (unsigned long)tx.id);
+    s_rx_filter = CAN_RX_FILTER_ACCEPT_ALL;
+    ESP_LOGI(TAG, "Software CAN receive filtering disabled for passive discovery");
     return ESP_OK;
 }

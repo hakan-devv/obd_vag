@@ -62,8 +62,8 @@ bool can_discovery_observe(can_discovery_t *discovery, const can_frame_t *frame)
     /* Passive evidence only proves that the bus is alive and clean at this
      * bitrate. Frames of ANY identifier width count: many gateways (e.g. VAG)
      * show only 29-bit gateway traffic on the OBD pins although OBD-II itself
-     * answers on 11-bit IDs. The ID width is decided by the active probe, and
-     * can_discovery_confirm() still requires the response to match it. */
+     * answers on 11-bit IDs. Observed frame width does not select the
+     * candidate; can_discovery_confirm() requires the response to match it. */
     if (can_discovery_candidate(discovery) == NULL) return false;
 
     can_discovery_evidence_t *available_slot = NULL;
@@ -143,10 +143,28 @@ esp_err_t can_discovery_lock_passive(can_discovery_t *discovery)
 void can_discovery_reject_candidate(can_discovery_t *discovery)
 {
     if (discovery == NULL ||
+        discovery->candidate_index >= CAN_DISCOVERY_CANDIDATE_COUNT ||
         (discovery->phase != CAN_DISCOVERY_VERIFYING &&
          discovery->phase != CAN_DISCOVERY_LISTENING)) {
         return;
     }
+
+    const can_bus_config_t rejected =
+        discovery->candidates[discovery->candidate_index];
+    for (size_t i = discovery->candidate_index + 1U;
+         i < CAN_DISCOVERY_CANDIDATE_COUNT; ++i) {
+        can_bus_config_t *alternative = &discovery->candidates[i];
+        if (alternative->bitrate == rejected.bitrate &&
+            alternative->extended_ids != rejected.extended_ids) {
+            const can_bus_config_t fallback = *alternative;
+            for (size_t j = i; j > discovery->candidate_index + 1U; --j) {
+                discovery->candidates[j] = discovery->candidates[j - 1U];
+            }
+            discovery->candidates[discovery->candidate_index + 1U] = fallback;
+            break;
+        }
+    }
+
     ++discovery->candidate_index;
     discovery->matching_frames = 0U;
     memset(discovery->evidence, 0, sizeof(discovery->evidence));

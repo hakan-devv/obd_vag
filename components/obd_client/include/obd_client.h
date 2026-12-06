@@ -70,7 +70,20 @@ esp_err_t obd_client_start(void);
 void obd_client_set_pid_polling_enabled(bool enabled);
 bool obd_client_is_pid_polling_enabled(void);
 
-/* Non-blocking service step: drains CAN RX and runs enabled diagnostic schedulers. */
+typedef enum {
+    OBD_MANUAL_AUTO = 0,
+    OBD_MANUAL_PENDING,
+    OBD_MANUAL_ACTIVE,
+    OBD_MANUAL_RELEASING,
+} obd_manual_status_t;
+
+void obd_client_manual_mode_request(bool enable);
+obd_manual_status_t obd_client_manual_mode_status(void);
+bool obd_client_manual_can_begin(void);
+void obd_client_manual_can_end(void);
+void obd_client_manual_mode_touch(void);
+
+/* Service step: drains CAN RX and runs schedulers; TX may wait for completion. */
 void obd_client_poll(void);
 bool obd_client_get_pid_status(uint8_t pid, obd_pid_status_t *status);
 void obd_client_run_protocol_tests(void);

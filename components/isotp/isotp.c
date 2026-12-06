@@ -15,6 +15,11 @@ static void set_event(isotp_event_t *event, isotp_event_type_t type,
     event->length = 0;
 }
 
+static uint8_t address_offset(const isotp_context_t *context)
+{
+    return context->config.extended_addressing ? 1U : 0U;
+}
+
 static esp_err_t send_padded_frame(isotp_context_t *context, const uint8_t *data,
                                    uint8_t length)
 {
@@ -26,7 +31,9 @@ static esp_err_t send_padded_frame(isotp_context_t *context, const uint8_t *data
         .data = {0},
     };
     memset(frame.data, context->config.padding, sizeof(frame.data));
-    memcpy(frame.data, data, length);
+    const uint8_t offset = address_offset(context);
+    if (offset != 0U) frame.data[0] = context->config.tx_address;
+    memcpy(&frame.data[offset], data, length);
     return context->send_frame(&frame, context->send_context);
 }
 
@@ -94,7 +101,12 @@ esp_err_t isotp_send(isotp_context_t *context, const uint8_t *payload,
         length > ISOTP_MAX_PAYLOAD) return ESP_ERR_INVALID_ARG;
     if (context->tx_active) return ESP_ERR_INVALID_STATE;
 
-    if (length <= 7U) {
+    const uint8_t offset = address_offset(context);
+    if (context->config.extended_addressing && offset != 1U) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    const uint8_t single_frame_capacity = (uint8_t)(7U - offset);
+    if (length <= single_frame_capacity) {
         uint8_t single_frame[8] = {0};
         single_frame[0] = (uint8_t)length;
         memcpy(&single_frame[1], payload, length);
@@ -102,7 +114,7 @@ esp_err_t isotp_send(isotp_context_t *context, const uint8_t *payload,
     }
 
     context->tx_length = (uint16_t)length;
-    context->tx_offset = 6U;
+    context->tx_offset = (uint16_t)(6U - offset);
     context->tx_sequence = 1U;
     context->tx_block_count = 0U;
     context->wait_frames = 0U;
@@ -111,12 +123,12 @@ esp_err_t isotp_send(isotp_context_t *context, const uint8_t *payload,
     context->deadline_us = now_us + ISOTP_RX_TIMEOUT_US;
     memcpy(context->tx_data, payload, length);
 
-    const uint8_t first_frame[8] = {
-        (uint8_t)(0x10U | ((length >> 8) & 0x0FU)),
-        (uint8_t)length,
-        payload[0], payload[1], payload[2], payload[3], payload[4], payload[5],
-    };
-    esp_err_t err = send_padded_frame(context, first_frame, sizeof(first_frame));
+    uint8_t first_frame[8] = {0};
+    first_frame[0] = (uint8_t)(0x10U | ((length >> 8) & 0x0FU));
+    first_frame[1] = (uint8_t)length;
+    memcpy(&first_frame[2], payload, context->tx_offset);
+    esp_err_t err = send_padded_frame(
+        context, first_frame, (uint8_t)(sizeof(first_frame) - offset));
     if (err != ESP_OK) {
         context->tx_active = false;
         return err;
@@ -130,13 +142,18 @@ static isotp_event_type_t handle_flow_control(isotp_context_t *context,
                                               isotp_event_t *event)
 {
     if (!context->tx_active || !context->tx_waiting_flow_control) return ISOTP_EVENT_NONE;
-    if (frame->dlc < 3U) {
+    const uint8_t offset = address_offset(context);
+    if (offset > 1U) {
+        set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_BAD_FRAME);
+        return ISOTP_EVENT_ERROR;
+    }
+    if (frame->dlc < (uint8_t)(offset + 3U)) {
         set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_BAD_FRAME);
         context->tx_active = false;
         return ISOTP_EVENT_ERROR;
     }
 
-    const uint8_t flow_status = frame->data[0] & 0x0FU;
+    const uint8_t flow_status = frame->data[offset] & 0x0FU;
     if (flow_status == 0x01U) {
         if (++context->wait_frames > ISOTP_MAX_WAIT_FRAMES) {
             set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_FLOW_CONTROL);
@@ -153,8 +170,8 @@ static isotp_event_type_t handle_flow_control(isotp_context_t *context,
         return ISOTP_EVENT_ERROR;
     }
 
-    context->tx_block_size = frame->data[1];
-    context->st_min = frame->data[2];
+    context->tx_block_size = frame->data[offset + 1U];
+    context->st_min = frame->data[offset + 2U];
     if (st_min_to_us(context->st_min) == UINT64_MAX) {
         set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_FLOW_CONTROL);
         context->tx_active = false;
@@ -172,15 +189,21 @@ static isotp_event_type_t handle_single_frame(isotp_context_t *context,
                                               const can_frame_t *frame,
                                               isotp_event_t *event)
 {
-    const uint8_t length = frame->data[0] & 0x0FU;
-    if (length == 0U || length > 7U || (uint16_t)(length + 1U) > frame->dlc) {
+    const uint8_t offset = address_offset(context);
+    if (frame->dlc <= offset) {
+        set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_BAD_FRAME);
+        return ISOTP_EVENT_ERROR;
+    }
+    const uint8_t length = frame->data[offset] & 0x0FU;
+    if (length == 0U || length > (uint8_t)(7U - offset) ||
+        (uint16_t)(length + offset + 1U) > frame->dlc) {
         set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_BAD_FRAME);
         return ISOTP_EVENT_ERROR;
     }
     set_event(event, ISOTP_EVENT_PDU_RECEIVED, ISOTP_ERROR_NONE);
     if (event != NULL) {
         event->length = length;
-        memcpy(event->data, &frame->data[1], length);
+        memcpy(event->data, &frame->data[offset + 1U], length);
     }
     return ISOTP_EVENT_PDU_RECEIVED;
 }
@@ -190,9 +213,18 @@ static isotp_event_type_t handle_first_frame(isotp_context_t *context,
                                              uint64_t now_us,
                                              isotp_event_t *event)
 {
-    const uint16_t length = (uint16_t)(((uint16_t)(frame->data[0] & 0x0FU) << 8) |
-                                       frame->data[1]);
-    if (frame->dlc < 8U || length <= 7U || length > ISOTP_MAX_PAYLOAD) {
+    const uint8_t offset = address_offset(context);
+    if (frame->dlc < (uint8_t)(offset + 2U)) {
+        set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_BAD_FRAME);
+        context->rx_active = false;
+        return ISOTP_EVENT_ERROR;
+    }
+    const uint16_t length =
+        (uint16_t)(((uint16_t)(frame->data[offset] & 0x0FU) << 8) |
+                   frame->data[offset + 1U]);
+    const uint8_t first_frame_capacity = (uint8_t)(6U - offset);
+    if (frame->dlc < 8U || length <= (uint16_t)(7U - offset) ||
+        length > ISOTP_MAX_PAYLOAD) {
         set_event(event, ISOTP_EVENT_ERROR,
                   length > ISOTP_MAX_PAYLOAD ? ISOTP_ERROR_OVERFLOW : ISOTP_ERROR_BAD_FRAME);
         context->rx_active = false;
@@ -200,12 +232,12 @@ static isotp_event_type_t handle_first_frame(isotp_context_t *context,
     }
 
     context->rx_length = length;
-    context->rx_offset = 6U;
+    context->rx_offset = first_frame_capacity;
     context->rx_sequence = 1U;
     context->rx_block_count = 0U;
     context->rx_active = true;
     context->deadline_us = now_us + ISOTP_RX_TIMEOUT_US;
-    memcpy(context->rx_data, &frame->data[2], 6U);
+    memcpy(context->rx_data, &frame->data[offset + 2U], first_frame_capacity);
 
     esp_err_t err = send_flow_control(context);
     if (err != ESP_OK) {
@@ -221,11 +253,12 @@ static isotp_event_type_t handle_consecutive_frame(isotp_context_t *context,
                                                    uint64_t now_us,
                                                    isotp_event_t *event)
 {
-    if (!context->rx_active || frame->dlc < 2U) {
+    const uint8_t offset = address_offset(context);
+    if (!context->rx_active || frame->dlc < (uint8_t)(offset + 2U)) {
         set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_BAD_FRAME);
         return ISOTP_EVENT_ERROR;
     }
-    const uint8_t sequence = frame->data[0] & 0x0FU;
+    const uint8_t sequence = frame->data[offset] & 0x0FU;
     if (sequence != context->rx_sequence) {
         context->rx_active = false;
         set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_SEQUENCE);
@@ -233,9 +266,10 @@ static isotp_event_type_t handle_consecutive_frame(isotp_context_t *context,
     }
 
     const uint16_t remaining = context->rx_length - context->rx_offset;
-    const uint8_t available = (uint8_t)(frame->dlc - 1U);
+    const uint8_t available = (uint8_t)(frame->dlc - offset - 1U);
     const uint8_t copy_length = (uint8_t)(remaining < available ? remaining : available);
-    memcpy(&context->rx_data[context->rx_offset], &frame->data[1], copy_length);
+    memcpy(&context->rx_data[context->rx_offset],
+           &frame->data[offset + 1U], copy_length);
     context->rx_offset = (uint16_t)(context->rx_offset + copy_length);
     context->rx_sequence = (uint8_t)((context->rx_sequence + 1U) & 0x0FU);
     ++context->rx_block_count;
@@ -277,12 +311,23 @@ isotp_event_type_t isotp_on_frame(isotp_context_t *context,
         return ISOTP_EVENT_ERROR;
     }
 
-    if (frame->id == context->config.rx_id && (frame->data[0] >> 4) == 0x03U) {
+    const uint8_t offset = address_offset(context);
+    if (frame->dlc <= offset) {
+        set_event(event, ISOTP_EVENT_ERROR, ISOTP_ERROR_BAD_FRAME);
+        return ISOTP_EVENT_ERROR;
+    }
+    if (offset != 0U && frame->id == context->config.rx_id &&
+        frame->data[0] != context->config.rx_address) {
+        return ISOTP_EVENT_NONE;
+    }
+
+    if (frame->id == context->config.rx_id &&
+        (frame->data[offset] >> 4) == 0x03U) {
         return handle_flow_control(context, frame, now_us, event);
     }
     if (frame->id != context->config.rx_id) return ISOTP_EVENT_NONE;
 
-    switch (frame->data[0] >> 4) {
+    switch (frame->data[offset] >> 4) {
     case 0x00U:
         return handle_single_frame(context, frame, event);
     case 0x01U:
@@ -315,7 +360,10 @@ isotp_event_type_t isotp_tick(isotp_context_t *context, uint64_t now_us,
         now_us < context->next_tx_us) return ISOTP_EVENT_NONE;
 
     const uint16_t remaining = context->tx_length - context->tx_offset;
-    const uint8_t copy_length = (uint8_t)(remaining > 7U ? 7U : remaining);
+    const uint8_t offset = address_offset(context);
+    const uint8_t frame_capacity = (uint8_t)(7U - offset);
+    const uint8_t copy_length =
+        (uint8_t)(remaining > frame_capacity ? frame_capacity : remaining);
     uint8_t consecutive_frame[8] = {0};
     consecutive_frame[0] = (uint8_t)(0x20U | (context->tx_sequence & 0x0FU));
     memcpy(&consecutive_frame[1], &context->tx_data[context->tx_offset], copy_length);

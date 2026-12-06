@@ -3,6 +3,7 @@
 #include <string.h>
 
 #define UDS_SERVICE_DIAGNOSTIC_SESSION_CONTROL 0x10U
+#define OBD_SERVICE_VEHICLE_INFORMATION         0x09U
 #define UDS_SERVICE_TESTER_PRESENT              0x3EU
 #define UDS_SERVICE_READ_DATA_BY_LOCAL_IDENTIFIER 0x21U
 #define UDS_SERVICE_READ_DATA_BY_IDENTIFIER       0x22U
@@ -22,6 +23,7 @@ static void clear_event(uds_event_t *event)
 
 static void finish_transaction(uds_client_t *client)
 {
+    isotp_reset(&client->transport);
     client->transaction_active = false;
     client->active_service = 0U;
     client->active_subfunction = 0U;
@@ -57,6 +59,7 @@ static esp_err_t start_request(uds_client_t *client, uint8_t service,
     }
     if (client->transaction_active) return ESP_ERR_INVALID_STATE;
 
+    isotp_reset(&client->transport);
     esp_err_t err = isotp_send(&client->transport, request, request_length, now_us);
     if (err != ESP_OK) return err;
 
@@ -94,6 +97,14 @@ esp_err_t uds_client_read_did(uds_client_t *client, uint16_t did,
         (uint8_t)did,
     };
     return start_request(client, UDS_SERVICE_READ_DATA_BY_IDENTIFIER, 0U, did,
+                         request, sizeof(request), now_us);
+}
+
+esp_err_t uds_client_read_obd_vehicle_info(uds_client_t *client, uint8_t pid,
+                                           uint64_t now_us)
+{
+    const uint8_t request[2] = { OBD_SERVICE_VEHICLE_INFORMATION, pid };
+    return start_request(client, OBD_SERVICE_VEHICLE_INFORMATION, 0U, pid,
                          request, sizeof(request), now_us);
 }
 
@@ -186,7 +197,8 @@ static uds_event_type_t process_pdu(uds_client_t *client, const uint8_t *data,
             return fail_response(client, event, UDS_ERROR_BAD_RESPONSE);
         }
         header_length = 3U;
-    } else if (client->active_service == UDS_SERVICE_READ_DATA_BY_LOCAL_IDENTIFIER) {
+    } else if (client->active_service == OBD_SERVICE_VEHICLE_INFORMATION ||
+               client->active_service == UDS_SERVICE_READ_DATA_BY_LOCAL_IDENTIFIER) {
         if (length < 2U || data[1] != (uint8_t)client->active_did) {
             return fail_response(client, event, UDS_ERROR_BAD_RESPONSE);
         }
@@ -266,4 +278,9 @@ uds_event_type_t uds_client_tick(uds_client_t *client, uint64_t now_us,
 bool uds_client_transaction_active(const uds_client_t *client)
 {
     return client != NULL && client->transaction_active;
+}
+
+void uds_client_abort(uds_client_t *client)
+{
+    if (client != NULL) finish_transaction(client);
 }

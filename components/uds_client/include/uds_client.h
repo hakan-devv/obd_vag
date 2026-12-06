@@ -63,6 +63,8 @@ esp_err_t uds_client_start_extended_session(uds_client_t *client,
 esp_err_t uds_client_tester_present(uds_client_t *client, uint64_t now_us);
 esp_err_t uds_client_read_did(uds_client_t *client, uint16_t did,
                               uint64_t now_us);
+esp_err_t uds_client_read_obd_vehicle_info(uds_client_t *client, uint8_t pid,
+                                           uint64_t now_us);
 /* UDS 0x21 ReadDataByLocalIdentifier: request [21, local_id], response [61, local_id, data...]. */
 esp_err_t uds_client_read_local_identifier(uds_client_t *client, uint8_t local_id,
                                             uint64_t now_us);
@@ -77,6 +79,7 @@ uds_event_type_t uds_client_on_frame(uds_client_t *client,
 uds_event_type_t uds_client_tick(uds_client_t *client, uint64_t now_us,
                                  uds_event_t *event);
 bool uds_client_transaction_active(const uds_client_t *client);
+void uds_client_abort(uds_client_t *client);
 
 #ifdef __cplusplus
 }

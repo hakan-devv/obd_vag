@@ -20,6 +20,15 @@
       .manual_probe_allowed = (_manual), .auto_query_allowed = false, .session_required = false, \
       .poll_interval_ms = 0U, .priority = 10U, .validation = (_validation), .source_url = (_source) }
 
+#define DID_LOCAL_RANGE(_did, _role, _profile, _name, _unit, _desc, _len, _kind, _scale, _add, _min, _max, _manual, _validation, _source) \
+    { .did = (_did), .service = 0x21U, .subfunction = 0U, .decoder = "typed", \
+      .role = (_role), .profile_id = (_profile), .name = (_name), \
+      .unit = (_unit), .description = (_desc), .min_length = (_len), .max_length = (_len), \
+      .data_offset = 0U, .decode_kind = (_kind), .scale = (_scale), .offset = (_add), \
+      .has_engineering_range = true, .engineering_min = (_min), .engineering_max = (_max), \
+      .manual_probe_allowed = (_manual), .auto_query_allowed = false, .session_required = false, \
+      .poll_interval_ms = 0U, .priority = 10U, .validation = (_validation), .source_url = (_source) }
+
 /* BMW DDE7 uses its legacy local-identifier transport: 2C 10 [ID_H] [ID_L].
  * The existing UDS client/parser already supports this response shape (6C 10 + data).
  * Keep these entries in the same descriptor catalog; they are not 0x22 DIDs.
@@ -46,6 +55,12 @@
       .auto_query_allowed = false, .session_required = false, .poll_interval_ms = 0U, \
       .priority = 10U, .validation = (_validation), .source_url = (_source) }
 
+#define AUDI_MD1_DID(_did, _name, _unit, _len, _kind, _scale, _add) \
+    DID_BASE(_did, DIAG_ECU_ROLE_ENGINE, "audi-a6-md1", _name, _unit, \
+             "Audi A6 Allroad 3.0 TDI ECU 4G2 907 311 B; source reports live testing on that vehicle, not universal VAG applicability.", \
+             _len, 0U, _kind, _scale, _add, true, UDS_DID_VALIDATION_SOURCE_BACKED, \
+             "https://github.com/tfindlay-au/VorsprungLogger/blob/f9e3e4db60da5d5ea04a6eb9a2ae65a0ecc3e3ce/include/uds_dids.h")
+
 #define IDENTITY_DID(_did, _name, _desc) \
     { .did = (_did), .service = 0x22U, .subfunction = 0U, .decoder = "ASCII", \
       .role = DIAG_ECU_ROLE_ENGINE, .profile_id = "vag-uds-identity", \
@@ -58,15 +73,55 @@
 
 /*
  * IMPORTANT:
- *  - No record below is automatically polled. auto_query_allowed is false for all.
+ *  - Source-backed 0x22 records may be probed and decoded as candidates.
  *  - Manual probes use the descriptor's declared service on the already-discovered physical ECU route.
  *    BMW N47 DDE7 entries use its legacy 0x2C/0x10 local-identifier convention.
  *  - Model-specific entries are NOT universal VAG DIDs. When no exact ECU profile is known,
- *    results are emitted as raw candidates and are never presented as decoded live values.
+ *    the selected candidate's decoded result is not proof of its applicability.
  *  - `testing` on Pelican means a candidate is documented for that vehicle/model-year, not
  *    verified on the user's vehicle.
  */
 static const uds_did_descriptor_t s_catalog[] = {
+    /* Audi A6 Allroad 3.0 TDI MD1, physical engine route 7E0 -> 7E8. */
+    AUDI_MD1_DID(0xF405U, "Coolant temperature", "degC", 1U, UDS_DID_DECODE_U8, 1.0, -40.0),
+    AUDI_MD1_DID(0xF43CU, "Exhaust temperature bank 1 sensor 1", "degC", 2U, UDS_DID_DECODE_U16_BE, 0.1, -40.0),
+    AUDI_MD1_DID(0xF43EU, "Exhaust temperature bank 1 sensor 2", "degC", 2U, UDS_DID_DECODE_U16_BE, 0.1, -40.0),
+    AUDI_MD1_DID(0x10FBU, "Exhaust temperature sensor 1", "degC", 2U, UDS_DID_DECODE_U16_BE, 0.1, -273.1),
+    AUDI_MD1_DID(0x11BFU, "Fuel pressure regulator", "%", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x103CU, "Calculated intake manifold pressure", "bar", 2U, UDS_DID_DECODE_U16_BE, 0.001, 0.0),
+    AUDI_MD1_DID(0x1627U, "Ambient pressure", "bar", 2U, UDS_DID_DECODE_U16_BE, 0.001, 0.0),
+    AUDI_MD1_DID(0xF40FU, "Intake air temperature", "degC", 1U, UDS_DID_DECODE_U8, 1.0, -40.0),
+    AUDI_MD1_DID(0x12FBU, "Control module temperature", "degC", 2U, UDS_DID_DECODE_U16_BE, 0.1, -273.1),
+    AUDI_MD1_DID(0x162DU, "Fuel temperature", "degC", 2U, UDS_DID_DECODE_U16_BE, 0.1, -273.1),
+    AUDI_MD1_DID(0x1628U, "Charge cooler temperature", "degC", 2U, UDS_DID_DECODE_U16_BE, 0.1, -273.1),
+    AUDI_MD1_DID(0x1527U, "SCR catalyst temperature", "degC", 2U, UDS_DID_DECODE_U16_BE, 0.1, -273.1),
+    AUDI_MD1_DID(0x1149U, "Specified charge pressure", "hPa", 2U, UDS_DID_DECODE_U16_BE, 1.0, 0.0),
+    AUDI_MD1_DID(0x1148U, "Fuel metering", "%", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x10F1U, "DPF differential pressure offset", "hPa", 2U, UDS_DID_DECODE_U16_BE, 1.0, 0.0),
+    AUDI_MD1_DID(0xF410U, "Mass air flow", "g/s", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x1024U, "Air mass meter", "kg/h", 2U, UDS_DID_DECODE_U16_BE, 0.1, 0.0),
+    AUDI_MD1_DID(0x104CU, "Specified air mass", "mg", 2U, UDS_DID_DECODE_U16_BE, 0.1, 0.0),
+    AUDI_MD1_DID(0xF45EU, "Fuel rate", "L/h", 2U, UDS_DID_DECODE_U16_BE, 0.05, 0.0),
+    AUDI_MD1_DID(0x100CU, "Fuel level", "L", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x1047U, "Engine torque", "Nm", 2U, UDS_DID_DECODE_U16_BE, 0.1, 0.0),
+    AUDI_MD1_DID(0x16A9U, "Odometer", "km", 4U, UDS_DID_DECODE_U32_BE, 1.0, 0.0),
+    AUDI_MD1_DID(0x113DU, "Lambda bank 1", "lambda", 2U, UDS_DID_DECODE_U16_BE, 0.001, 0.0),
+    AUDI_MD1_DID(0x12F8U, "Lambda bank 2", "lambda", 2U, UDS_DID_DECODE_U16_BE, 0.001, 0.0),
+    AUDI_MD1_DID(0x1334U, "High-pressure EGR activation", "%", 2U, UDS_DID_DECODE_S16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x10C2U, "EGR commanded", "%", 2U, UDS_DID_DECODE_U16_BE, 100.0 / 8192.0, 0.0),
+    AUDI_MD1_DID(0x132FU, "EGR actual", "%", 2U, UDS_DID_DECODE_U16_BE, 100.0 / 8192.0, 0.0),
+    AUDI_MD1_DID(0x1153U, "DPF ash volume", "L", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x114FU, "Calculated DPF soot", "g", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x114EU, "Measured DPF soot", "g", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x115EU, "Regeneration time", "s", 4U, UDS_DID_DECODE_U32_BE, 1.0, 0.0),
+    AUDI_MD1_DID(0x1156U, "Distance since regeneration", "m", 4U, UDS_DID_DECODE_U32_BE, 1.0, 0.0),
+    AUDI_MD1_DID(0x115AU, "Fuel since regeneration", "L", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x13BDU, "NOx sensor 1", "ppm", 2U, UDS_DID_DECODE_U16_BE, 1.0, 0.0),
+    AUDI_MD1_DID(0x13BCU, "NOx sensor 2", "ppm", 2U, UDS_DID_DECODE_U16_BE, 1.0, 0.0),
+    AUDI_MD1_DID(0x13C3U, "SCR dosage adaptation", "ratio", 2U, UDS_DID_DECODE_U16_BE, 0.01, 0.0),
+    AUDI_MD1_DID(0x13CBU, "SCR catalyst efficiency", "ratio", 2U, UDS_DID_DECODE_U16_BE, 0.001, 0.0),
+    AUDI_MD1_DID(0x16F7U, "Reductant level", "%", 2U, UDS_DID_DECODE_U16_BE, 100.0 / 8192.0, 0.0),
+
     /* ISO 14229 standardized identification DIDs. F18F is reserved and omitted.
      * The ECU may reject unsupported identifiers; every read is explicit 0x22. */
     IDENTITY_DID(0xF180U, "Boot software identification", "ISO 14229 standardized ECU identification string."),
@@ -207,9 +262,9 @@ static const uds_did_descriptor_t s_catalog[] = {
               2U, 0U, UDS_DID_DECODE_U16_BE, 0.1, -273.1, -273.1, 6280.0, true,
               UDS_DID_VALIDATION_SOURCE_BACKED,
               "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
-    DID_RANGE(0x11BDU, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Engine oil temperature (ECM signal)", "degC",
-              "VW Up; U16_BE / 10 - 273.1 degC. Pelican provides a real 2022 Up response (0x0C95 = 49 degC); other model years remain in testing.",
-              2U, 0U, UDS_DID_DECODE_U16_BE, 0.1, -273.1, -40.0, 200.0, true,
+    DID_RANGE(0x11BDU, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Motor yag sicakligi", "degC",
+              "VW Up; U16_BE / 100 degC (T = (A * 256 + B) / 100).",
+              2U, 0U, UDS_DID_DECODE_U16_BE, 0.01, 0.0, -40.0, 200.0, true,
               UDS_DID_VALIDATION_SAMPLE_CONFIRMED,
               "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
     DID_RANGE(0x1632U, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Engine oil temperature (measured value variant)", "degC",
@@ -252,11 +307,11 @@ static const uds_did_descriptor_t s_catalog[] = {
               2U, 0U, UDS_DID_DECODE_S16_BE, 0.1, -273.1, -3549.9, 3003.6, true,
               UDS_DID_VALIDATION_SOURCE_BACKED,
               "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
-    DID_RANGE(0x1065U, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Cylinder head temperature", "degF",
-              "VW Up; uint16 BE * 0.18 - 460 degF. Kept in source unit (Fahrenheit). Testing candidate.",
-              2U, 0U, UDS_DID_DECODE_U16_BE, 0.18, -460.0, -460.0, 11336.3, true,
-              UDS_DID_VALIDATION_SOURCE_BACKED,
-              "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
+DID_RANGE(0x1065U, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Cylinder head temperature", "degC",
+          "VW Up; uint16 BE * 0.1 - 273.333333 degC. Converted from source formula (raw * 0.18 - 460 degF). Candidate; not vehicle-verified.",
+          2U, 0U, UDS_DID_DECODE_U16_BE, 0.1, -273.333333, -273.333333, 6280.166667, true,
+          UDS_DID_VALIDATION_SOURCE_BACKED,
+          "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
     DID_RANGE(0x120EU, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Knock sensor cylinder 1 voltage", "V",
               "VW Up; uint16 BE * 0.0048489933 V. Sensor voltage, not knock-retard angle; testing.",
               2U, 0U, UDS_DID_DECODE_U16_BE, 0.0048489933, 0.0, 0.0, 317.0, true,
@@ -394,11 +449,6 @@ static const uds_did_descriptor_t s_catalog[] = {
     DID_RANGE(0xF406U, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Short-term fuel trim bank 1", "%",
               "VW Up; uint8 * 25 / 32 - 100. Model-specific testing candidate.",
               1U, 0U, UDS_DID_DECODE_U8, 25.0 / 32.0, -100.0, -100.0, 99.21875, true,
-              UDS_DID_VALIDATION_SOURCE_BACKED,
-              "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
-    DID_RANGE(0xF433U, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Barometric pressure", "kPa",
-              "VW Up; uint8 direct kPa. Model-specific testing candidate.",
-              1U, 0U, UDS_DID_DECODE_U8, 1.0, 0.0, 0.0, 255.0, true,
               UDS_DID_VALIDATION_SOURCE_BACKED,
               "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
     DID_RANGE(0x11EEU, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Pressure before throttle valve (specified)", "raw",
@@ -729,11 +779,6 @@ static const uds_did_descriptor_t s_catalog[] = {
               "VW Up; uint16 BE seconds. A 2013 sample is documented; model-year applicability varies.",
               2U, 0U, UDS_DID_DECODE_U16_BE, 1.0, 0.0, 0.0, 65535.0, true,
               UDS_DID_VALIDATION_SAMPLE_CONFIRMED,
-              "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
-    DID_RANGE(0xF433U, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Barometric pressure", "kPa",
-              "VW Up; uint8 raw value in kPa. Model-specific testing candidate.",
-              1U, 0U, UDS_DID_DECODE_U8, 1.0, 0.0, 0.0, 255.0, true,
-              UDS_DID_VALIDATION_SOURCE_BACKED,
               "https://pelican.clutch.engineering/cars/volkswagen/up/parameters"),
     DID_RANGE(0xF446U, DIAG_ECU_ROLE_ENGINE, "vw-up-engine", "Ambient air temperature", "degC",
               "VW Up; uint8 minus 40 degC. Model-specific testing candidate.",
@@ -1237,15 +1282,11 @@ static const uds_did_descriptor_t s_catalog[] = {
               2U, 0U, UDS_DID_DECODE_S16_BE, 1.0 / 20000.0, 0.0, -1.6384, 1.63, true,
               UDS_DID_VALIDATION_SAMPLE_CONFIRMED,
               "https://pelican.clutch.engineering/cars/volkswagen/touareg/parameters"),
-    DID_BASE(0x11BEU, DIAG_ECU_ROLE_ENGINE, "vw-touareg-engine", "Engine oil temperature variant 2 (unscaled)", "raw",
-             "Touareg; 16-bit value from a real sample, scaling unknown. Do not label as degC.",
-             2U, 0U, UDS_DID_DECODE_RAW, 1.0, 0.0, true, UDS_DID_VALIDATION_SAMPLE_CONFIRMED,
+    DID_RANGE(0x11BEU, DIAG_ECU_ROLE_ENGINE, "vw-touareg-engine", "2. varyant motor yag sicakligi", "degC",
+             "Touareg; U16_BE / 10 - 273.1 degC.",
+             2U, 0U, UDS_DID_DECODE_U16_BE, 0.1, -273.1, -40.0, 200.0, true,
+             UDS_DID_VALIDATION_SAMPLE_CONFIRMED,
              "https://pelican.clutch.engineering/cars/volkswagen/touareg/parameters"),
-    DID_RANGE(0x1509U, DIAG_ECU_ROLE_ENGINE, "vw-touareg-engine", "Barometric pressure", "kPa",
-              "Touareg; uint16 BE / 250 kPa. Model-specific testing candidate.",
-              2U, 0U, UDS_DID_DECODE_U16_BE, 1.0 / 250.0, 0.0, 0.0, 262.14, true,
-              UDS_DID_VALIDATION_SOURCE_BACKED,
-              "https://pelican.clutch.engineering/cars/volkswagen/touareg/parameters"),
     DID_RANGE(0x181AU, DIAG_ECU_ROLE_ENGINE, "vw-touareg-engine", "Boost pressure before throttle (calculated actual, raw)", "raw",
               "Touareg; signed int16 BE * 2500. Source labels value raw; no pressure unit inferred.",
               2U, 0U, UDS_DID_DECODE_S16_BE, 2500.0, 0.0, -81920000.0, 81917500.0, true,
@@ -1324,6 +1365,177 @@ static const uds_did_descriptor_t s_catalog[] = {
              "Jetta TCU signed int8 raw number; Pelican provides no Celsius conversion. Do not label as oil temperature in degC.",
              1U, 0U, UDS_DID_DECODE_S8, 1.0, 0.0, true, UDS_DID_VALIDATION_SAMPLE_CONFIRMED,
              "https://pelican.clutch.engineering/cars/volkswagen/jetta/parameters"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "vw-touareg-tcu",
+              "Transmission fluid temperature", "degC",
+              "VW Touareg OBDb signalset: unsigned 8-bit value minus 40 degC. Model-year candidate; broad scans log this as an unverified interpretation.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -40.0, -40.0, 215.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Volkswagen-Touareg/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "vw-taos-tcu",
+              "Transmission fluid temperature", "degC",
+              "VW Taos OBDb signalset: unsigned 8-bit value minus 40 degC. Model-year candidate; broad scans log this as an unverified interpretation.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -40.0, -40.0, 215.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Volkswagen-Taos/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "audi-q7-tcu",
+              "Automatic transmission fluid temperature", "degC",
+              "Audi Q7 OBDb signalset: unsigned 8-bit value minus 40 degC. Model-year candidate; broad scans log this as an unverified interpretation.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -40.0, -40.0, 215.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Audi-Q7/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "audi-q8-tcu",
+              "Automatic transmission fluid temperature", "degC",
+              "Audi Q8 OBDb signalset: unsigned 8-bit value minus 40 degC. Model-year candidate; broad scans log this as an unverified interpretation.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -40.0, -40.0, 215.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Audi-Q8/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "seat-leon-tcu",
+              "Automatic transmission fluid temperature", "degC",
+              "SEAT Leon OBDb signalset: unsigned 8-bit value minus 40 degC. Model-year candidate; broad scans log this as an unverified interpretation.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -40.0, -40.0, 215.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Seat-Leon/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "seat-ibiza-tcu",
+              "Transmission fluid temperature (dual-clutch)", "degC",
+              "SEAT Ibiza OBDb signalset: signed 8-bit direct degC. Model-year candidate; do not apply to other TCU variants.",
+              1U, 0U, UDS_DID_DECODE_S8, 1.0, 0.0, -128.0, 127.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Seat-Ibiza/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "seat-arona-tcu",
+              "Transmission fluid temperature (dual-clutch)", "degC",
+              "SEAT Arona OBDb signalset: signed 8-bit direct degC. Model-year candidate; do not apply to other TCU variants.",
+              1U, 0U, UDS_DID_DECODE_S8, 1.0, 0.0, -128.0, 127.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Seat-Arona/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "audi-sq2-tcu",
+              "Transmission fluid temperature (0x2104 signed-byte variant)", "degC",
+              "Audi SQ2 OBDb signalset, model years 2020+: signed 8-bit direct degC. Do not apply to other TCU variants.",
+              1U, 0U, UDS_DID_DECODE_S8, 1.0, 0.0, -128.0, 127.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Audi-SQ2/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "vw-tiguan-tcu",
+              "Transmission fluid temperature (0x2104 signed-word variant)", "degC",
+              "VW Tiguan OBDb variant: signed little-endian 16-bit direct degC. Model-year-specific candidate; broad scans log this as an unverified interpretation.",
+              2U, 0U, UDS_DID_DECODE_S16_LE, 1.0, 0.0, -32768.0, 32767.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Volkswagen-Tiguan/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "audi-q3-tcu",
+              "Automatic transmission fluid temperature (signed-word variant)", "degC",
+              "Audi Q3 OBDb signalset: signed little-endian 16-bit direct degC. Model-year candidate; broad scans log this as an unverified interpretation.",
+              2U, 0U, UDS_DID_DECODE_S16_LE, 1.0, 0.0, -32768.0, 32767.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Audi-Q3/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "seat-tarraco-tcu",
+              "Transmission fluid temperature (0x2104 signed-word variant)", "degC",
+              "SEAT Tarraco OBDb variant: signed little-endian 16-bit direct degC. Model-year-specific candidate; broad scans log this as an unverified interpretation.",
+              2U, 0U, UDS_DID_DECODE_S16_LE, 1.0, 0.0, -32768.0, 32767.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Seat-Tarraco/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "vw-polo-tcu",
+              "Transmission fluid temperature (dual-clutch)", "degC",
+              "VW Polo OBDb signalset: signed 8-bit direct degC; debug-year filter excludes 2022 and lists 2023 onward. Automatic dual-clutch candidate only.",
+              1U, 0U, UDS_DID_DECODE_S8, 1.0, 0.0, -128.0, 127.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Volkswagen-Polo/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "audi-a3-tcu",
+              "Automatic transmission fluid temperature (variant 2)", "degC",
+              "Audi A3 OBDb signalset: unsigned 8-bit minus 40 degC; signal is labeled DSG/S-tronic. Source debug-year filter lists up to 2014, selected 2016/2018-2021, and 2025 onward.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -40.0, -40.0, 215.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Audi-A3/main/signalsets/v3/default.json"),
+    DID_RANGE(0x38BFU, DIAG_ECU_ROLE_TRANSMISSION, "seat-leon-tcu",
+              "Transmission fluid temperature 2", "degC",
+              "SEAT Leon OBDb signalset: signed 16-bit big-endian direct degC. A separate temperature channel; not assumed to be the primary ATF sensor.",
+              2U, 0U, UDS_DID_DECODE_S16_BE, 1.0, 0.0, -32768.0, 32767.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Seat-Leon/main/signalsets/v3/default.json"),
+    DID_RANGE(0x38BFU, DIAG_ECU_ROLE_TRANSMISSION, "vw-polo-tcu",
+              "Transmission fluid temperature 2", "degC",
+              "VW Polo OBDb signalset: signed 16-bit big-endian direct degC; separate temperature channel, not assumed to be the primary ATF sensor.",
+              2U, 0U, UDS_DID_DECODE_S16_BE, 1.0, 0.0, -32768.0, 32767.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Volkswagen-Polo/main/signalsets/v3/default.json"),
+    DID_RANGE(0x704EU, DIAG_ECU_ROLE_TRANSMISSION, "vw-tiguan-tcu",
+              "Calculated transmission fluid temperature", "degC",
+              "VW Tiguan TCU; uint8 - 50 degC per OBDb. This is a calculated ATF value, not asserted to be the direct G93 sensor reading; model/year-specific candidate.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -50.0, -50.0, 205.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Volkswagen-Tiguan/main/signalsets/v3/default.json"),
+    DID_RANGE(0x704EU, DIAG_ECU_ROLE_TRANSMISSION, "seat-tarraco-tcu",
+              "Calculated transmission fluid temperature", "degC",
+              "SEAT Tarraco TCU; uint8 - 50 degC per OBDb. Calculated ATF candidate, not asserted to be the direct G93 sensor reading.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -50.0, -50.0, 205.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Seat-Tarraco/main/signalsets/v3/default.json"),
+    DID_RANGE(0x704EU, DIAG_ECU_ROLE_TRANSMISSION, "seat-leon-tcu",
+              "Calculated transmission fluid temperature", "degC",
+              "SEAT Leon TCU; unsigned 8-bit value minus 50 degC per OBDb. Calculated ATF candidate, not asserted to be the direct G93 sensor reading.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -50.0, -50.0, 205.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Seat-Leon/main/signalsets/v3/default.json"),
+    DID_RANGE(0x704EU, DIAG_ECU_ROLE_TRANSMISSION, "vw-polo-tcu",
+              "Calculated transmission fluid temperature", "degC",
+              "VW Polo OBDb signalset: unsigned 8-bit minus 50 degC; debug-year filter excludes 2022 and lists 2023 onward. Calculated value, not assumed to be the direct sensor reading.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -50.0, -50.0, 205.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Volkswagen-Polo/main/signalsets/v3/default.json"),
+
+    /* Skoda generic signalset candidates; applicability still depends on the TCU. */
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "skoda-tcu-candidates",
+              "Transmission fluid temperature", "degC",
+              "Skoda candidate: unsigned byte minus 40; another source variant uses signed byte.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -40.0, -40.0, 215.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Skoda/main/signalsets/v3/default.json"),
+    DID_RANGE(0x2104U, DIAG_ECU_ROLE_TRANSMISSION, "skoda-tcu-candidates",
+              "Transmission fluid temperature (signed variant)", "degC",
+              "Skoda dual-clutch candidate: signed byte; not interchangeable with the unsigned variant.",
+              1U, 0U, UDS_DID_DECODE_S8, 1.0, 0.0, -128.0, 127.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Skoda/main/signalsets/v3/default.json"),
+    DID_RANGE(0x704EU, DIAG_ECU_ROLE_TRANSMISSION, "skoda-tcu-candidates",
+              "Calculated transmission fluid temperature", "degC",
+              "Skoda candidate: unsigned byte minus 50; calculated temperature, not a confirmed sensor reading.",
+              1U, 0U, UDS_DID_DECODE_U8, 1.0, -50.0, -50.0, 205.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Skoda/main/signalsets/v3/default.json"),
+    DID_RANGE(0x38BFU, DIAG_ECU_ROLE_TRANSMISSION, "skoda-tcu-candidates",
+              "Transmission fluid temperature 2", "degC",
+              "Skoda candidate: signed big-endian 16-bit value; not established as the primary ATF sensor.",
+              2U, 0U, UDS_DID_DECODE_S16_BE, 1.0, 0.0, -32768.0, 32767.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://raw.githubusercontent.com/OBDb/Skoda/main/signalsets/v3/default.json"),
+    DID_BASE(0x1118U, DIAG_ECU_ROLE_TRANSMISSION, "skoda-tcu-candidates",
+             "Clutch 1 maximum temperature", "degC",
+             "Skoda candidate: first little-endian 16-bit field of a multi-field response.",
+             4U, 0U, UDS_DID_DECODE_U16_LE, 1.0, 0.0, true, UDS_DID_VALIDATION_SOURCE_BACKED,
+             "https://raw.githubusercontent.com/OBDb/Skoda/main/signalsets/v3/default.json"),
+    DID_BASE(0x1118U, DIAG_ECU_ROLE_TRANSMISSION, "skoda-tcu-candidates",
+             "Clutch 2 maximum temperature", "degC",
+             "Skoda candidate: second little-endian 16-bit field of a multi-field response.",
+             4U, 2U, UDS_DID_DECODE_U16_LE, 1.0, 0.0, true, UDS_DID_VALIDATION_SOURCE_BACKED,
+             "https://raw.githubusercontent.com/OBDb/Skoda/main/signalsets/v3/default.json"),
+
+    /* BMW EGS enhanced addressing: 6F1 -> 618 with request address byte 0x18. */
+    DID_RANGE(0x582EU, DIAG_ECU_ROLE_ENGINE, "bmw-n63-dme",
+              "Modeled transmission oil temperature at converter outlet", "degC",
+              "BMW N63 DME parameter table: signed 16-bit value scaled by 0.01 degC. This is a modeled 8HP converter-outlet temperature, not a universal BMW ATF sensor; N63-only source candidate.",
+              2U, 0U, UDS_DID_DECODE_S16_BE, 0.01, 0.0, -327.68, 327.67, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://thesecretingredient.neocities.org/bmw/dme/n63/"),
+    DID_RANGE(0xDA12U, DIAG_ECU_ROLE_TRANSMISSION, "bmw-egs-atf-candidates",
+              "Automatic transmission fluid temperature (BMW EGS)", "degC",
+              "BMW OBDb EGS candidate: unsigned 16-bit big-endian value minus 48 degC. OBDb model signalsets cover 1/2/3/4/5/7 Series, X2/X3/X4/X5/X7, M2/M3/M4/M5, i8, and Z4 with differing year filters; not universal to every gearbox or year. BMW 3-Series includes test response fixtures.",
+              2U, 0U, UDS_DID_DECODE_U16_BE, 1.0, -48.0, -48.0, 200.0, true,
+              UDS_DID_VALIDATION_SAMPLE_CONFIRMED,
+              "https://github.com/OBDb/BMW-3-Series/blob/main/signalsets/v3/default.json"),
+    DID_LOCAL_RANGE(0x000AU, DIAG_ECU_ROLE_TRANSMISSION, "bmw-egs-atf-candidates",
+              "Automatic transmission fluid temperature (BMW EGS local identifier)", "degC",
+              "BMW OBDb EGS candidate: service 0x21 local identifier 0x0A, unsigned 8-bit minus 55 degC. Listed for BMW 3 Series (older year filters) and X3 from 2011; model/software applicability is not universal.",
+              1U, UDS_DID_DECODE_U8, 1.0, -55.0, -55.0, 200.0, true,
+              UDS_DID_VALIDATION_SOURCE_BACKED,
+              "https://github.com/OBDb/BMW-3-Series/blob/main/signalsets/v3/default.json"),
+
     DID_BASE(0x2114U, DIAG_ECU_ROLE_TRANSMISSION, "vw-touareg-tcu", "Kickdown switch state", "raw",
              "Touareg TCU; uint8 state code. Keep as raw because the source does not document a stable enum mapping.",
              1U, 0U, UDS_DID_DECODE_RAW, 1.0, 0.0, true,
@@ -1770,6 +1982,13 @@ static const uds_did_descriptor_t s_catalog[] = {
               _len, 0U, _kind, _scale, _add, _min, _max, true, UDS_DID_VALIDATION_SOURCE_BACKED, \
               "https://github.com/OBDb/" _repo "/blob/main/signalsets/v3/default.json")
 
+    /* Audi A6 source formula, exposed to the shared non-BMW VAG engine pool on request. */
+    DID_BASE(0x1149U, DIAG_ECU_ROLE_ENGINE, "vag-engine-community", "Specified charge pressure", "hPa",
+             "Audi A6 Allroad 3.0 TDI MD1 source: U16_BE, unscaled hPa; shared with non-BMW VAG engine candidates at user request, not independently verified.",
+             2U, 0U, UDS_DID_DECODE_U16_BE, 1.0, 0.0, true,
+             UDS_DID_VALIDATION_SOURCE_BACKED,
+             "https://github.com/tfindlay-au/VorsprungLogger/blob/f9e3e4db60da5d5ea04a6eb9a2ae65a0ecc3e3ce/include/uds_dids.h"),
+
     /* Knock / ignition retard: raw * 0.375 - 48 deg (negative = retard). 10 models agree. */
     VAGC(0x200AU, "Timing retard cylinder 1 (KW1)", "deg", "U8 * 0.375 - 48; Polo, A3, A5, Q5, S3, TT, Leon, Passat, Tiguan, Arteon.",
          1U, UDS_DID_DECODE_U8, 0.375, -48.0, -48.0, 47.625, "Volkswagen-Polo"),
@@ -1889,6 +2108,27 @@ const uds_did_descriptor_t *uds_did_catalog_find(uint16_t did, diag_ecu_role_t r
     return NULL;
 }
 
+bool uds_did_catalog_is_excluded(uint16_t did)
+{
+    if (did >= 0x10D0U && did <= 0x10DFU) return true;
+    switch (did) {
+    case 0x1221U: case 0x16EEU: case 0x104BU: case 0x10FFU:
+    case 0x1100U: case 0x1104U: case 0x1105U: case 0x1131U:
+    case 0x11D0U: case 0x13FCU: case 0x1164U: case 0x13FDU:
+    case 0xF41FU: case 0x147DU: case 0x16ECU: case 0x16EDU:
+    case 0x14CCU: case 0x14D1U: case 0x163BU: case 0x167DU:
+    case 0x10E6U: case 0x10E5U: case 0x15B7U: case 0x11C9U:
+    case 0x1169U: case 0x11FFU: case 0x1200U: case 0x1201U:
+    case 0x1202U: case 0x39FFU: case 0x1B04U: case 0x11B9U:
+    case 0x1175U: case 0x11B8U: case 0xF446U: case 0x13F6U:
+    case 0x181AU: case 0x11E0U: case 0xF442U: case 0x1356U:
+    case 0x1063U:
+        return true;
+    default:
+        return false;
+    }
+}
+
 bool uds_did_catalog_is_auto_allowed(uint16_t did, diag_ecu_role_t role)
 {
     const size_t count = sizeof(s_catalog) / sizeof(s_catalog[0]);
@@ -1967,6 +2207,7 @@ bool uds_did_catalog_is_query_allowed(uint16_t did,
                                       bool allow_experimental,
                                       bool manual_probe)
 {
+    if (uds_did_catalog_is_excluded(did)) return false;
     const size_t count = sizeof(s_catalog) / sizeof(s_catalog[0]);
     for (size_t i = 0U; i < count; ++i) {
         const uds_did_descriptor_t *descriptor = &s_catalog[i];

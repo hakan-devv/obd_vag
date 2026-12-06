@@ -27,19 +27,6 @@ menu "OBD VAG CAN"
             bool "29-bit extended"
     endchoice
 
-    config OBD_MCP2515_SPI_HZ
-        int "MCP2515 SPI clock (Hz)"
-        range 100000 5000000
-        default 1000000
-        help
-            Start at 1 MHz. Do not exceed 5 MHz.
-
-    config OBD_RUN_CAN_SELF_TEST
-        bool "Run MCP2515 loopback self-test at boot"
-        default y
-        help
-            Runs the internal loopback test. It does not send frames onto the vehicle bus.
-
     config OBD_RUN_PROTOCOL_TESTS
         bool "Run ISO-TP and OBD decoder unit tests at boot"
         default n
@@ -55,5 +42,15 @@ menu "OBD VAG CAN"
             Mode 01 PID 00 only after observing valid CAN traffic, and accepts a
             candidate only after a matching positive 41 00 response. Enable
             deliberately only on a bus where diagnostic requests are permitted.
+
+    config OBD_INTER_REQUEST_GAP_MS
+        int "OBD request pacing gap (ms)"
+        range 0 100
+        default 0
+        help
+            Application pacing between completed diagnostic transactions. This
+            is not a protocol-mandated minimum. Zero sends the next eligible
+            request without an added application gap. Increase it if an ECU
+            responds poorly under polling load.
 
 endmenu

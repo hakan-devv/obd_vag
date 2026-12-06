@@ -20,6 +20,9 @@ typedef struct {
     uint32_t tx_id;
     uint32_t rx_id;
     bool extended_id;
+    bool extended_addressing;
+    uint8_t tx_address;
+    uint8_t rx_address;
     uint8_t padding;
     uint8_t rx_block_size;
     uint8_t rx_st_min;

@@ -11,7 +11,8 @@ const uds_did_descriptor_t *oem_did_scan_candidates_for_role(diag_ecu_role_t rol
     size_t total = 0U;
     const uds_did_descriptor_t *catalog = uds_did_catalog_table(&total);
     for (size_t i = 0; i < total && used < (sizeof(filtered) / sizeof(filtered[0])); ++i) {
-        if (catalog[i].role != role || !catalog[i].manual_probe_allowed) continue;
+        if (uds_did_catalog_is_excluded(catalog[i].did) ||
+            catalog[i].role != role || !catalog[i].manual_probe_allowed) continue;
         if (!allow_experimental && catalog[i].validation < UDS_DID_VALIDATION_SOURCE_BACKED) continue;
         filtered[used++] = catalog[i];
     }

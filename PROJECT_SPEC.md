@@ -1,12 +1,15 @@
 # Proje: VAG OBD/UDS Araç Gösterge Cihazı
 ## ONX2432G028 (ESP32-S3 + ST7789) + MCP2515
 
+> **Tarihsel teknik şartname:** Bu belge önceki ONX2432G028/MCP2515 donanım
+> hedefini anlatır ve güncel migration için geçerli değildir. Güncel CrowPanel
+> Advance 2.8, yerleşik TWAI ve LVGL entegrasyonu için
+> [LVGL Pro entegrasyon notlarına](docs/LVGL_PRO_INTEGRATION.md) bakın.
+
 ## 1. Çalışma şekli ve genel kurallar
 
 - Geliştirme ortamı: ESP-IDF v5.5.2, C/C++, `idf.py`, VS Code + Espressif eklentisi.
 - Arduino framework KULLANILMAYACAK.
-- Dosya oluşturma veya değiştirme gerektiğinde her dosyanın tam yolunu ve eksiksiz içeriğini ver. Parça kod veya `...` ile atlanmış içerik verme.
-- Her seferinde yalnızca talep ettiğim fazı uygula. Sonraki faza kendiliğinden geçme.
 - Hayali API, fonksiyon veya register adı uydurma. Kullanılan kütüphanenin gerçek kaynak kodunu incele.
 - Emin olmadığın bir şeyi kesin bilgi gibi sunma; `DOĞRULANACAK` olarak işaretle.
 - Donanım pinlerini kendi kafana göre değiştirme.

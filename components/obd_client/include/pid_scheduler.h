@@ -9,6 +9,8 @@
 
 uint8_t pid_scheduler_select(const parameter_descriptor_t *catalog, size_t count,
                              const bool supported[256],
-                             const int64_t next_due_us[256], int64_t now_us);
+                             const int64_t next_due_us[256],
+                             const uint32_t interval_ms[256],
+                             const bool prioritized[256], int64_t now_us);
 
 #endif

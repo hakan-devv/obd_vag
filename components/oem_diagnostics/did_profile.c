@@ -46,30 +46,254 @@ const char *did_profile_brand_name(did_brand_t brand)
     }
 }
 
+did_fuel_t did_profile_fuel_from_pid(uint8_t code)
+{
+    switch (code) {
+    case 0x01U: case 0x09U: case 0x11U: return DID_FUEL_GASOLINE;
+    case 0x04U: case 0x13U: case 0x17U: return DID_FUEL_DIESEL;
+    default: return DID_FUEL_UNKNOWN;
+    }
+}
+
+const char *did_profile_fuel_code_name(uint8_t code)
+{
+    static const char *const names[] = {
+        "Not available", "Gasoline", "Methanol", "Ethanol", "Diesel", "LPG",
+        "CNG", "Propane", "Electric", "Bifuel gasoline", "Bifuel methanol",
+        "Bifuel ethanol", "Bifuel LPG", "Bifuel CNG", "Bifuel propane",
+        "Bifuel electricity", "Bifuel electric and combustion", "Hybrid gasoline",
+        "Hybrid ethanol", "Hybrid diesel", "Hybrid electric",
+        "Hybrid electric and combustion", "Hybrid regenerative", "Bifuel diesel",
+    };
+    return code < sizeof(names) / sizeof(names[0]) ? names[code] : "Reserved/unknown";
+}
+
 static bool f197_has(const char *f197, const char *token)
 {
     return f197 != NULL && strstr(f197, token) != NULL;
 }
 
-/* Engine codes are from public VAG engine-code lists and are UNVERIFIED on real cars
- * until confirmed by `d` scans; the family is only a label and does not narrow the pool. */
-const char *did_profile_engine_family(const char *f197)
+static bool engine_span_equal_ci(const char *a, size_t a_len,
+                                 const char *b, size_t b_len)
 {
-    static const struct { const char *code; const char *family; } table[] = {
-        {"CAXA", "EA111-1.4TSI"}, {"CAVD", "EA111-1.4TSI"}, {"CTHD", "EA111-1.4TSI"},
-        {"CDAA", "EA888-Gen1/2"}, {"CAEB", "EA888-Gen2"}, {"CBFA", "EA888-Gen2"},
-        {"CJSA", "EA888-Gen3"}, {"CJXC", "EA888-Gen3"}, {"CHHB", "EA888-Gen3"},
-        {"CNCD", "EA888-Gen3"}, {"DKZA", "EA888-Gen3"}, {"DNUE", "EA888-Gen4"},
-        {"CJZA", "EA211"}, {"CHPA", "EA211"}, {"CZCA", "EA211"}, {"CYVB", "EA211"},
-        {"DADA", "EA211-EVO"},
-    };
-    if (f197 == NULL) return NULL;
-    for (size_t i = 0; i < sizeof(table) / sizeof(table[0]); ++i) {
-        if (strstr(f197, table[i].code) != NULL) return table[i].family;
+    if (a_len != b_len) {
+        return false;
     }
-    return NULL;
+
+    for (size_t i = 0U; i < a_len; ++i) {
+        if (toupper((unsigned char)a[i]) !=
+            toupper((unsigned char)b[i])) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
+static bool engine_token_in_list(const char *token, size_t token_len,
+                                 const char *list)
+{
+    const char *p = list;
+
+    while (*p != '\0') {
+        while (*p == ' ' || *p == '\t' || *p == ',') {
+            ++p;
+        }
+
+        const char *start = p;
+
+        while (*p != '\0' && *p != ' ' &&
+               *p != '\t' && *p != ',') {
+            ++p;
+        }
+
+        if (p != start &&
+            engine_span_equal_ci(token, token_len,
+                                 start, (size_t)(p - start))) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static bool engine_token_has_prefix(const char *token, size_t token_len,
+                                    const char *prefix)
+{
+    const size_t prefix_len = strlen(prefix);
+
+    return token_len >= prefix_len &&
+           engine_span_equal_ci(token, prefix_len,
+                                prefix, prefix_len);
+}
+
+const char *did_profile_engine_family(const char *engine_code)
+{
+    static const struct {
+        const char *family;
+        const char *codes;
+    } vag[] = {
+        {
+            "EA111-TSI",
+            "BBM BTS BXW BZG CAVA CAVB CAVC CAVD CAVE CAVF "
+            "CAXA CAXC CBZA CBZB CBZC CTHA CTHB CTHC CTHD "
+            "CTHE CTHF CTJB CTJC"
+        },
+        {
+            "EA111-MPI",
+            "CFNA CFNB CNKA CNUB CNWB CGGA CGGB CGPA CGPB CGPC"
+        },
+        {
+            "EA211",
+            "CHYA CHYB CHZB CHZD CHZJ CHPA CHPB CJZA CJZB "
+            "CJZC CJZD CZCA CZCC CZDA CZEA CYVA CYVB "
+            "DKLA DKLB DKLD DKRA DKRF DKJA DLAA DLAC "
+            "DUSA DUSB DJKA DADA DACA DPCA DFYA DACB "
+            "DPBA DPBC DPBE DXDB DXDC DNKA CWVA CWVB"
+        },
+        {
+            "EA113",
+            "BWA BWE BWJ CCSA CDLA CDLD CDLF CDLG CDLJ "
+            "CDLK CFMA CHGA CMXA"
+        },
+        {
+            "EA888-GEN1-2",
+            "CAEB CBFA CCTA CCTB CCZA CCZB CCZC CCZD "
+            "CDAA CDAB CDHA CDHB CDNB CDNC"
+        },
+        {
+            "EA888-GEN3-4",
+            "CHHA CHHB CJSA CJSB CJXC CJXE CJXG CJXH "
+            "CJXK CNCD CZPA CZPB DKTA DKTB DKZA DKZC "
+            "DNUA DNUE DLBA DNPA DNPB DRNA DRYA DNNA "
+            "DMSA DNFB DNFC DNFF DNFG DSFA DLVB DMSB"
+        },
+        {
+            "EA837-V6-TFSI",
+            "CGWB CGWC CGXC CTUA CTUB CREC"
+        },
+        {
+            "EA839-V6-TFSI",
+            "CWGD CZSE DECA"
+        },
+        {
+            "EA855-2.5TFSI",
+            "DAZA DNWA"
+        },
+        {
+            "EA390-VR6",
+            "CDVA"
+        },
+        {
+            "EA188-PD-TDI",
+            "BKD BLS BMM BMN BMP BMS BNM BNV BXE BXJ CEGA"
+        },
+        {
+            "EA189-CR-TDI",
+            "CAGA CAGB CAGC CAHA CAHB CAYB CAYC CAYD CAYE "
+            "CBBB CBDB CFFA CFFB CFFE CFGB CFGC CFHC CFHD "
+            "CFHA CFHF CFJA CFWA CGLB CGLC CGLD "
+            "CJCA CJCB CJCC CLCA CUUA CUUB"
+        },
+        {
+            "EA288-TDI",
+            "CKFB CKFC CLHA CLHB CRKA CRKB CRBC CRBD CRFA CRFC "
+            "CRLB CRMB CRVC CRVA CUNA CUPA CUSA CUSB CUTA "
+            "CYKA DCXA DCYA DBGC DDYA DDYB DEJA DESA DETA "
+            "DEUA DEUC DFEA DFFA DFGA DFHA DGCA DGTA DGTE "
+            "DJGA DSRA DSRB DTRB DTRC DTRD DTRF DTRA "
+            "DTSA DTSB DTTA DTTC DTUA DXPA DXRB CXXA CXXB"
+        },
+        {
+            "EA897-V6-TDI",
+            "CDUC CDUD CGQB CRTC CRTD CSWB CVMD CVUA "
+            "CZVA CZVB CZVE CZVF DCPC DCPE DDVB DDVC "
+            "DHXA DMKC DPYC DDXA DDXC DDXD DDXE"
+        },
+        {
+            "EA898-V8-TDI",
+            "CZAC DHVA DMVB"
+        }
+    };
+
+    static const struct {
+        const char *prefix;
+        const char *family;
+    } bmw[] = {
+        {"M57", "BMW-M57"},
+        {"N13", "BMW-N13"},
+        {"N16", "BMW-N16"},
+        {"N18", "BMW-N18"},
+        {"N20", "BMW-N20"},
+        {"N26", "BMW-N26"},
+        {"N43", "BMW-N43"},
+        {"N45", "BMW-N45"},
+        {"N46", "BMW-N46"},
+        {"N47", "BMW-N47"},
+        {"N51", "BMW-N51"},
+        {"N52", "BMW-N52"},
+        {"N53", "BMW-N53"},
+        {"N54", "BMW-N54"},
+        {"N55", "BMW-N55"},
+        {"N57", "BMW-N57"},
+        {"N62", "BMW-N62"},
+        {"N63", "BMW-N63"},
+        {"N74", "BMW-N74"},
+        {"S55", "BMW-S55"},
+        {"S58", "BMW-S58"},
+        {"S63", "BMW-S63"},
+        {"S65", "BMW-S65"},
+        {"S68", "BMW-S68"},
+        {"S85", "BMW-S85"},
+        {"B37", "BMW-B37"},
+        {"B38", "BMW-B38"},
+        {"B46", "BMW-B46"},
+        {"B47", "BMW-B47"},
+        {"B48", "BMW-B48"},
+        {"B57", "BMW-B57"},
+        {"B58", "BMW-B58"}
+    };
+
+    if (engine_code == NULL || engine_code[0] == '\0') {
+        return NULL;
+    }
+
+    const char *p = engine_code;
+
+    while (*p != '\0') {
+        while (*p != '\0' &&
+               !isalnum((unsigned char)*p)) {
+            ++p;
+        }
+
+        const char *start = p;
+
+        while (*p != '\0' &&
+               isalnum((unsigned char)*p)) {
+            ++p;
+        }
+
+        const size_t len = (size_t)(p - start);
+
+        if (len == 0U) {
+            continue;
+        }
+
+        for (size_t i = 0U; i < sizeof(vag) / sizeof(vag[0]); ++i) {
+            if (engine_token_in_list(start, len, vag[i].codes)) {
+                return vag[i].family;
+            }
+        }
+
+        for (size_t i = 0U; i < sizeof(bmw) / sizeof(bmw[0]); ++i) {
+            if (engine_token_has_prefix(start, len, bmw[i].prefix)) {
+                return bmw[i].family;
+            }
+        }
+    }
+
+    return NULL;
+}
 size_t did_profile_pool(did_brand_t brand, const char *f197,
                         const char *out[DID_PROFILE_POOL_MAX])
 {
@@ -79,8 +303,10 @@ size_t did_profile_pool(did_brand_t brand, const char *f197,
                       brand == DID_BRAND_SKODA || brand == DID_BRAND_AUDI;
 
     if (brand == DID_BRAND_BMW) {
-        /* BMW 0x2C reads are only sent to an ECU that identifies itself as N47/DDE7. */
-        if (f197_has(f197, "N47") || f197_has(f197, "DDE7")) out[n++] = "bmw-n47-dde7";
+        /* Include all BMW profiles regardless of F197 status.
+         * VIN alone guarantees BMW brand; F197 unknown is common at startup. */
+        out[n++] = "bmw-n47-dde7";
+        out[n++] = "bmw-n63-dme";
         return n;
     }
     if (!vag_family && brand == DID_BRAND_UNKNOWN &&
@@ -98,6 +324,7 @@ size_t did_profile_pool(did_brand_t brand, const char *f197,
         out[n++] = "skoda-octavia-engine";
     } else if (brand == DID_BRAND_AUDI) {
         out[n++] = "audi-uds-powertrain-candidates";
+        out[n++] = "audi-a6-md1";
     }
     for (size_t i = 0; i < vag_count && n < DID_PROFILE_POOL_MAX; ++i) {
         bool dup = false;
@@ -107,6 +334,50 @@ size_t did_profile_pool(did_brand_t brand, const char *f197,
         if (!dup) out[n++] = s_vag_engine_profiles[i];
     }
     return n;
+}
+
+size_t did_profile_pool_for_fuel(did_brand_t brand, const char *f197,
+                                 did_fuel_t fuel, const char *out[DID_PROFILE_POOL_MAX])
+{
+    const size_t count = did_profile_pool(brand, f197, out);
+    if (brand != DID_BRAND_BMW || fuel == DID_FUEL_UNKNOWN) return count;
+    size_t kept = 0U;
+    for (size_t i = 0U; i < count; ++i) {
+        if ((fuel == DID_FUEL_GASOLINE && strcmp(out[i], "bmw-n47-dde7") == 0) ||
+            (fuel == DID_FUEL_DIESEL && strcmp(out[i], "bmw-n63-dme") == 0)) continue;
+        out[kept++] = out[i];
+    }
+    return kept;
+}
+
+size_t did_profile_transmission_pool(did_brand_t brand,
+                                     const char *out[DID_PROFILE_POOL_MAX])
+{
+    static const char *const vw[] = {
+        "vw-tiguan-tcu", "vw-polo-tcu", "vw-touareg-tcu", "vw-taos-tcu",
+        "vw-jetta-tcu", "vw-jetta-2021-tcu", "vw-taigo-dl382-tcu",
+    };
+    static const char *const audi[] = {
+        "audi-q7-tcu", "audi-q8-tcu", "audi-sq2-tcu", "audi-q3-tcu",
+        "audi-a3-tcu", "audi-uds-powertrain-candidates",
+    };
+    static const char *const seat[] = {
+        "seat-leon-tcu", "seat-ibiza-tcu", "seat-arona-tcu", "seat-tarraco-tcu",
+    };
+    static const char *const skoda[] = {"skoda-tcu-candidates"};
+    static const char *const bmw[] = {"bmw-egs-atf-candidates"};
+    const char *const *profiles = NULL;
+    size_t count = 0U;
+    switch (brand) {
+    case DID_BRAND_VW: profiles = vw; count = sizeof(vw) / sizeof(vw[0]); break;
+    case DID_BRAND_AUDI: profiles = audi; count = sizeof(audi) / sizeof(audi[0]); break;
+    case DID_BRAND_SEAT: profiles = seat; count = sizeof(seat) / sizeof(seat[0]); break;
+    case DID_BRAND_SKODA: profiles = skoda; count = sizeof(skoda) / sizeof(skoda[0]); break;
+    case DID_BRAND_BMW: profiles = bmw; count = sizeof(bmw) / sizeof(bmw[0]); break;
+    default: break;
+    }
+    for (size_t i = 0U; i < count; ++i) out[i] = profiles[i];
+    return count;
 }
 
 uint16_t did_profile_identity_did_at(size_t index, const uint16_t *core, size_t core_count)
@@ -176,20 +447,107 @@ void did_poll_set_init(did_poll_set_t *set)
     if (set != NULL) memset(set, 0, sizeof(*set));
 }
 
+/* These are candidate-specific targets, not proof that the ECU implements the
+ * catalog interpretation. Profiles can assign different meanings to one DID. */
+typedef struct {
+    const char *profile;
+    uint8_t service;
+    uint32_t interval_ms;
+    uint16_t dids[32];
+} did_timing_group_t;
+
+static const did_timing_group_t s_did_timing[] = {
+    {"vw-up-engine", 0x22U, 1000U,
+     {0x10E6U, 0x177DU, 0x381DU, 0x1503U, 0x2025U, 0x1AB8U,
+      0x1169U, 0x11F0U, 0x1010U, 0x2002U, 0x437CU, 0x11B9U}},
+    {"vw-up-engine", 0x22U, 2000U,
+     {0x10E5U, 0x10A7U, 0x11BDU, 0x1632U, 0x1102U, 0x15B7U, 0x201AU, 0x179EU,
+      0x202FU, 0x40D5U, 0x51D4U, 0x1065U, 0xF442U, 0x1221U}},
+    {"vw-up-engine", 0x22U, 30000U,
+     {0x10D3U, 0x10DEU, 0x11C9U, 0x11FFU, 0x1200U, 0x1201U, 0x1202U,
+      0xF41FU, 0xF433U, 0xF446U, 0x1504U, 0x58D1U, 0x1230U}},
+    {"vw-jetta-engine", 0x22U, 1000U, {0x1057U, 0x11F0U, 0x11E0U}},
+    {"vw-jetta-engine", 0x22U, 2000U, {0x16EEU, 0x20A1U, 0x51D4U, 0x1065U}},
+    {"vw-taigo-engine", 0x22U, 1000U, {0x1057U, 0x111EU}},
+    {"vw-taigo-engine", 0x22U, 2000U, {0x201AU, 0x179EU, 0x202FU, 0x40D5U}},
+    {"vw-touareg-engine", 0x22U, 1000U, {0x181AU}},
+    {"vw-touareg-engine", 0x22U, 2000U, {0x13F4U, 0x13F6U, 0x10E6U, 0x1314U, 0x11BEU}},
+    {"vw-touareg-engine", 0x22U, 30000U,
+     {0x10D0U, 0x10D1U, 0x10D2U, 0x10D3U, 0x10D4U, 0x10D6U, 0x10D7U,
+      0x10D8U, 0x10D9U, 0x10DAU, 0x10DCU, 0x10DDU, 0x10DEU, 0x10DFU}},
+    {"seat-ateca-engine", 0x22U, 1000U, {0x1057U}},
+    {"seat-ateca-engine", 0x22U, 2000U, {0xF442U, 0x1108U, 0x3EA9U}},
+    {"seat-ateca-engine", 0x22U, 30000U, {0x16ECU, 0x16EDU}},
+    {"skoda-octavia-engine", 0x22U, 1000U, {0x1057U}},
+    {"skoda-octavia-engine", 0x22U, 2000U, {0x1798U, 0xF442U, 0x1356U}},
+    {"skoda-octavia-engine", 0x22U, 30000U, {0x16ECU, 0x16EDU, 0x1164U}},
+    {"vag-engine-community", 0x22U, 1000U,
+     {0x200AU, 0x200BU, 0x200CU, 0x200DU, 0x294AU, 0x11C8U, 0x1047U}},
+    {"vag-engine-community", 0x22U, 2000U,
+     {0x179CU, 0x1063U, 0x1001U, 0x149EU, 0x1628U, 0x10FBU, 0x14F7U,
+      0x166FU, 0x1670U, 0x1282U, 0x1298U, 0x1299U}},
+    {"vag-engine-community", 0x22U, 30000U, {0x100CU, 0x14B4U, 0x11BCU}},
+    {"audi-uds-powertrain-candidates", 0x22U, 30000U, {0x11C4U, 0x11C5U, 0x11BAU}},
+    {"audi-a6-md1", 0x22U, 1000U, {0x103CU, 0x1047U}},
+    {"audi-a6-md1", 0x22U, 2000U, {0xF405U, 0xF43CU, 0xF43EU, 0x10FBU}},
+    {"audi-a6-md1", 0x22U, 30000U, {0x1627U, 0x100CU, 0x1153U, 0x1156U, 0x115AU}},
+    {"bmw-n63-dme", 0x22U, 2000U, {0x582EU}},
+    {"bmw-n47-dde7", 0x2CU, 1000U, {0x0023U, 0x1881U}},
+    {"bmw-n47-dde7", 0x2CU, 2000U, {0x0458U, 0x0AF1U, 0x0547U}},
+    {"bmw-n47-dde7", 0x2CU, 30000U, {0x0406U, 0x03EBU}},
+};
+
 static uint32_t default_interval_ms(const uds_did_descriptor_t *d)
 {
     if (d->poll_interval_ms != 0U) return d->poll_interval_ms;
-    if (d->unit != NULL && (strcmp(d->unit, "degC") == 0 || strcmp(d->unit, "L") == 0)) {
-        return DID_POLL_DEFAULT_SLOW_MS;
+    for (size_t i = 0; d->profile_id != NULL && i < sizeof(s_did_timing) / sizeof(s_did_timing[0]); ++i) {
+        const did_timing_group_t *group = &s_did_timing[i];
+        if (d->service != group->service || strcmp(d->profile_id, group->profile) != 0) continue;
+        for (size_t j = 0; j < sizeof(group->dids) / sizeof(group->dids[0]); ++j) {
+            if (group->dids[j] == 0U) break;
+            if (group->dids[j] == d->did) return group->interval_ms;
+        }
     }
-    return DID_POLL_DEFAULT_FAST_MS;
+    return DID_POLL_DEFAULT_MS;
 }
 
-size_t did_poll_set_build(did_poll_set_t *set, diag_ecu_role_t role,
-                          const char *const *profiles, size_t profile_count)
+uint32_t did_poll_key(const uds_did_descriptor_t *descriptor)
+{
+    return ((uint32_t)descriptor->role << 24U) |
+           ((uint32_t)descriptor->service << 16U) | descriptor->did;
+}
+
+bool did_poll_decode_response(const did_poll_entry_t *entry, const uint8_t *data,
+                              size_t length, double *value,
+                              did_poll_2104_assumption_t *assumption)
+{
+    if (entry == NULL || entry->descriptor == NULL || data == NULL ||
+        value == NULL || assumption == NULL) return false;
+    *assumption = DID_POLL_2104_NO_ASSUMPTION;
+    const uds_did_descriptor_t *d = entry->descriptor;
+    if (d->role == DIAG_ECU_ROLE_TRANSMISSION && d->service == 0x22U &&
+        d->did == 0x2104U) {
+        if (length == 1U) {
+            *value = (double)data[0] - 40.0;
+            *assumption = DID_POLL_2104_ASSUMED_U8_MINUS_40;
+            return true;
+        }
+        if (length == 2U) {
+            const uint32_t raw = (uint32_t)data[0] + ((uint32_t)data[1] << 8U);
+            *value = raw >= 0x8000U ? (double)((int32_t)raw - 65536) : (double)raw;
+            *assumption = DID_POLL_2104_ASSUMED_S16_LE;
+            return true;
+        }
+        return false;
+    }
+    return !entry->ambiguous && uds_did_catalog_decode(d, data, length, value);
+}
+
+size_t did_poll_set_append(did_poll_set_t *set, diag_ecu_role_t role,
+                           const char *const *profiles, size_t profile_count)
 {
     if (set == NULL) return 0U;
-    did_poll_set_init(set);
+    const size_t initial_count = set->count;
     size_t catalog_count = 0U;
     const uds_did_descriptor_t *catalog = uds_did_catalog_table(&catalog_count);
     if (catalog == NULL || profiles == NULL) return 0U;
@@ -197,26 +555,49 @@ size_t did_poll_set_build(did_poll_set_t *set, diag_ecu_role_t role,
     for (size_t p = 0; p < profile_count; ++p) {
         for (size_t i = 0; i < catalog_count; ++i) {
             const uds_did_descriptor_t *d = &catalog[i];
+            if (uds_did_catalog_is_excluded(d->did)) continue;
             if (d->role != role || d->profile_id == NULL ||
                 strcmp(d->profile_id, profiles[p]) != 0) continue;
-            if (d->decode_kind == UDS_DID_DECODE_RAW || d->decode_kind == UDS_DID_DECODE_ASCII ||
+            if (d->manual_probe_allowed == false ||
+                d->validation < UDS_DID_VALIDATION_SOURCE_BACKED ||
                 d->session_required) continue;
             bool dup = false;
             for (size_t k = 0; k < set->count; ++k) {
-                if (set->entries[k].descriptor->did == d->did &&
+                const uds_did_descriptor_t *existing = set->entries[k].descriptor;
+                if (existing->role == d->role && existing->did == d->did &&
                     set->entries[k].descriptor->service == d->service) {
+                    if (role == DIAG_ECU_ROLE_TRANSMISSION &&
+                        (existing->min_length != d->min_length ||
+                         existing->max_length != d->max_length ||
+                         existing->data_offset != d->data_offset ||
+                         existing->decode_kind != d->decode_kind ||
+                         existing->scale != d->scale || existing->offset != d->offset ||
+                         (existing->unit == NULL) != (d->unit == NULL) ||
+                         (existing->unit != NULL && d->unit != NULL &&
+                          strcmp(existing->unit, d->unit) != 0))) {
+                        set->entries[k].ambiguous = true;
+                    }
                     dup = true;
                     break;
                 }
             }
             if (dup || set->count >= DID_POLL_MAX_ENTRIES) continue;
             did_poll_entry_t *e = &set->entries[set->count++];
+            memset(e, 0, sizeof(*e));
             e->descriptor = d;
             e->state = DID_POLL_UNTESTED;
             e->interval_ms = default_interval_ms(d);
         }
     }
-    return set->count;
+    return set->count - initial_count;
+}
+
+size_t did_poll_set_build(did_poll_set_t *set, diag_ecu_role_t role,
+                          const char *const *profiles, size_t profile_count)
+{
+    if (set == NULL) return 0U;
+    did_poll_set_init(set);
+    return did_poll_set_append(set, role, profiles, profile_count);
 }
 
 bool did_poll_contains(const did_poll_set_t *set, uint16_t did, uint8_t service)
@@ -228,21 +609,58 @@ bool did_poll_contains(const did_poll_set_t *set, uint16_t did, uint8_t service)
     return false;
 }
 
+bool did_poll_contains_key(const did_poll_set_t *set, uint32_t key)
+{
+    for (size_t i = 0U; set != NULL && i < set->count; ++i) {
+        if (did_poll_key(set->entries[i].descriptor) == key) return true;
+    }
+    return false;
+}
+
 int did_poll_next_untested(const did_poll_set_t *set)
 {
-    for (size_t i = 0; set != NULL && i < set->count; ++i) {
-        if (set->entries[i].state == DID_POLL_UNTESTED) return (int)i;
+    const size_t count = set != NULL && set->count < DID_POLL_MAX_ENTRIES
+        ? set->count : set != NULL ? DID_POLL_MAX_ENTRIES : 0U;
+    for (size_t i = 0U; i < count; ++i) {
+        if (set->entries[i].descriptor != NULL &&
+            set->entries[i].state == DID_POLL_UNTESTED) return (int)i;
     }
     return -1;
+}
+
+int did_poll_next_untested_focused(const did_poll_set_t *set,
+                                  const uint32_t *visible_metric_keys,
+                                  size_t visible_metric_count,
+                                  bool visible_only)
+{
+    int first_background = -1;
+    const size_t count = set != NULL && set->count < DID_POLL_MAX_ENTRIES
+        ? set->count : set != NULL ? DID_POLL_MAX_ENTRIES : 0U;
+    for (size_t i = 0U; i < count; ++i) {
+        const did_poll_entry_t *entry = &set->entries[i];
+        if (entry->descriptor == NULL || entry->state != DID_POLL_UNTESTED) {
+            continue;
+        }
+        if (first_background < 0) first_background = (int)i;
+        const uint32_t key = did_poll_key(entry->descriptor);
+        for (size_t j = 0U; visible_metric_keys != NULL &&
+                            j < visible_metric_count; ++j) {
+            if (visible_metric_keys[j] == key) return (int)i;
+        }
+    }
+    return visible_only ? -1 : first_background;
 }
 
 int did_poll_next_due(const did_poll_set_t *set, int64_t now_us)
 {
     int best = -1;
     int64_t best_due = 0;
-    for (size_t i = 0; set != NULL && i < set->count; ++i) {
+    const size_t count = set != NULL && set->count < DID_POLL_MAX_ENTRIES
+        ? set->count : set != NULL ? DID_POLL_MAX_ENTRIES : 0U;
+    for (size_t i = 0U; i < count; ++i) {
         const did_poll_entry_t *e = &set->entries[i];
-        if (e->state != DID_POLL_SUPPORTED && e->state != DID_POLL_NOT_READY) continue;
+        if (e->descriptor == NULL ||
+            (e->state != DID_POLL_SUPPORTED && e->state != DID_POLL_NOT_READY)) continue;
         if (e->next_due_us > now_us) continue;
         if (best < 0 || e->next_due_us < best_due) {
             best = (int)i;
@@ -250,6 +668,48 @@ int did_poll_next_due(const did_poll_set_t *set, int64_t now_us)
         }
     }
     return best;
+}
+
+int did_poll_next_due_focused(const did_poll_set_t *set, int64_t now_us,
+                              const uint32_t *visible_metric_keys,
+                              size_t visible_metric_count,
+                              bool prefer_background)
+{
+    (void)prefer_background;
+    int focused = -1, background = -1;
+    int64_t focused_due = 0, background_due = 0;
+    const size_t count = set != NULL && set->count < DID_POLL_MAX_ENTRIES
+        ? set->count : set != NULL ? DID_POLL_MAX_ENTRIES : 0U;
+    for (size_t i = 0U; i < count; ++i) {
+        const did_poll_entry_t *e = &set->entries[i];
+        if (e->descriptor == NULL ||
+            (e->state != DID_POLL_SUPPORTED && e->state != DID_POLL_NOT_READY)) continue;
+        bool visible = false;
+        for (size_t j = 0U; visible_metric_keys != NULL &&
+                            j < visible_metric_count; ++j) {
+            if (did_poll_key(e->descriptor) == visible_metric_keys[j]) {
+                visible = true;
+                break;
+            }
+        }
+        int64_t due = e->next_due_us;
+        if (!visible && e->state == DID_POLL_SUPPORTED && e->timeouts == 0U) {
+            uint32_t period = e->interval_ms;
+            uint32_t minimum = period <= 1000U ? 3000U :
+                               period <= 2000U ? 5000U : 15000U;
+            if (period < minimum) period = minimum;
+            due = e->last_positive_us + (int64_t)period * 1000LL;
+        }
+        if (due > now_us) continue;
+        if (visible && (focused < 0 || due < focused_due)) {
+            focused = (int)i;
+            focused_due = due;
+        } else if (!visible && (background < 0 || due < background_due)) {
+            background = (int)i;
+            background_due = due;
+        }
+    }
+    return focused >= 0 ? focused : background;
 }
 
 size_t did_poll_count(const did_poll_set_t *set, did_poll_state_t state)
@@ -282,6 +742,7 @@ void did_poll_record_positive(did_poll_set_t *set, size_t index, int64_t now_us)
     did_poll_entry_t *e = &set->entries[index];
     e->state = DID_POLL_SUPPORTED;
     e->timeouts = 0U;
+    e->last_positive_us = now_us;
     e->next_due_us = now_us + (int64_t)e->interval_ms * 1000LL;
 }
 
@@ -317,9 +778,11 @@ void did_poll_record_timeout(did_poll_set_t *set, size_t index, int64_t now_us)
         return;
     }
     if (e->state == DID_POLL_SUPPORTED) {
-        /* A DID the ECU already answered is never dropped for silence (ignition off,
-         * bus glitch): back off and try again. */
-        e->next_due_us = now_us + (int64_t)DID_POLL_SILENT_BACKOFF_MS * 1000LL;
+        /* Retry a transient timeout promptly, then limit repeated silent traffic. */
+        if (e->timeouts < 5U) ++e->timeouts;
+        uint32_t retry_ms = DID_POLL_SILENT_RETRY_MS << (e->timeouts - 1U);
+        if (retry_ms > DID_POLL_SILENT_BACKOFF_MS) retry_ms = DID_POLL_SILENT_BACKOFF_MS;
+        e->next_due_us = now_us + (int64_t)retry_ms * 1000LL;
         return;
     }
     if (++e->timeouts >= DID_POLL_MAX_TIMEOUTS) {

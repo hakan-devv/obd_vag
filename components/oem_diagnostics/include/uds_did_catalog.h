@@ -52,9 +52,9 @@ typedef struct {
     bool has_engineering_range;
     double engineering_min;
     double engineering_max;
-    /* Only explicit user-invoked `d` scans may use these entries. */
+    /* Eligible for manual probing and source-backed brand discovery. */
     bool manual_probe_allowed;
-    /* Reserved for a future exact ECU fingerprint + vehicle verification. */
+    /* Permission used by the catalog's explicit automatic-query API. */
     bool auto_query_allowed;
     bool session_required;
     uint32_t poll_interval_ms;
@@ -64,6 +64,7 @@ typedef struct {
 } uds_did_descriptor_t;
 
 const uds_did_descriptor_t *uds_did_catalog_table(size_t *count);
+bool uds_did_catalog_is_excluded(uint16_t did);
 const uds_did_descriptor_t *uds_did_catalog_find(uint16_t did, diag_ecu_role_t role);
 bool uds_did_catalog_is_auto_allowed(uint16_t did, diag_ecu_role_t role);
 bool uds_did_catalog_is_valid(uint16_t did, diag_ecu_role_t role);

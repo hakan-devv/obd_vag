@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "esp_err.h"
+#include "param_timing.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,6 +23,7 @@ typedef enum {
 typedef enum {
     PARAM_VALIDITY_UNAVAILABLE = 0,
     PARAM_VALIDITY_VALID,
+    PARAM_VALIDITY_AGING,
     PARAM_VALIDITY_UNSUPPORTED,
     PARAM_VALIDITY_TIMEOUT,
     PARAM_VALIDITY_STALE,
@@ -67,6 +69,10 @@ typedef enum {
     PARAM_DECODER_BOOST_PRESSURE_CONTROL_A,
     /* PID 78/79: A0..A3 = sensor present, then four U16 values (U16 / 10 - 40 C). Hottest sensor is reported. */
     PARAM_DECODER_EGT_MAX_SUPPORTED_SENSOR,
+    PARAM_DECODER_CACT_MAX_SUPPORTED_SENSOR,
+    PARAM_DECODER_TRANSMISSION_GEAR_RATIO,
+    /* PID 73: A0/A1 indicate B1/B2; B:C and D:E are U16 / 100 kPa. */
+    PARAM_DECODER_EXHAUST_PRESSURE_BANKS,
 } parameter_decoder_t;
 
 typedef struct {
@@ -89,8 +95,8 @@ typedef struct {
     uint8_t raw[11];
     uint8_t raw_length;
     float value;
-    /* Optional second channel of a multi-field PID: lambda sensor voltage (V) or
-     * current (mA), commanded rail/boost pressure. */
+    /* Optional second channel: lambda sensor voltage/current, commanded
+     * rail/boost pressure, or PID 73 bank 2 pressure. */
     float secondary_value;
     bool secondary_valid;
     int64_t timestamp_us;
@@ -114,6 +120,8 @@ esp_err_t parameter_manager_decode_obd(uint32_t ecu_id, bool extended_id,
                                        parameter_value_t *value);
 void parameter_manager_record_timeout(uint8_t pid, int64_t timestamp_us);
 void parameter_manager_mark_stale(int64_t now_us);
+void parameter_manager_set_effective_interval(uint8_t pid, uint32_t interval_ms);
+uint32_t parameter_manager_effective_interval_ms(uint8_t pid);
 bool parameter_manager_get_value(uint32_t ecu_id, bool extended_id, uint8_t pid,
                                  parameter_value_t *value);
 bool parameter_manager_get_latest_value(uint8_t pid, parameter_value_t *value);
