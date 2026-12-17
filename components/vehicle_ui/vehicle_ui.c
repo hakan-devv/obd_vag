@@ -226,6 +226,7 @@ static ui_metric_group_t metric_group_for_pid(uint8_t pid)
 {
     switch (pid) {
     case 0x42U:
+    case 0x33U:
         return UI_GROUP_COUNT;
     case 0x0BU:
     case 0x10U:
@@ -357,6 +358,7 @@ static void build_page_list(void)
         }
         if (group == UI_GROUP_OEM) {
             for (size_t i = 0U; i < s_did_metric_count; ++i) {
+                if (is_engine_oil_temperature(&s_did_metrics[i])) continue;
                 append_page_metric(UI_METRIC_SOURCE_DID, i);
             }
         }
@@ -525,8 +527,13 @@ static void set_metric_value_aging(size_t slot, bool aging)
 
 static const char *title_for_pid(const parameter_descriptor_t *descriptor)
 {
+    if (descriptor->pid == 0x0BU) {
+        return "Intake manifold gauge pressure";
+    }
     return descriptor->name;
 }
+
+static bool pid_metric_display_value(ui_pid_metric_t *metric, float *value);
 
 static void update_pid_metric_labels(ui_pid_metric_t *metric)
 {
@@ -534,8 +541,8 @@ static void update_pid_metric_labels(ui_pid_metric_t *metric)
         metric->visible_slot >= UI_METRICS_PER_PAGE) {
         return;
     }
-    const bool valid = metric->validity == PARAM_VALIDITY_VALID ||
-                       metric->validity == PARAM_VALIDITY_AGING;
+    float display_value = metric->value;
+    const bool valid = pid_metric_display_value(metric, &display_value);
     set_metric_value_aging(metric->visible_slot,
                            metric->validity == PARAM_VALIDITY_AGING);
     const char *unit = metric->descriptor.unit;
@@ -545,12 +552,12 @@ static void update_pid_metric_labels(ui_pid_metric_t *metric)
                                                  "Commanded fuel rail pressure")
             : title_for_pid(&metric->descriptor));
     set_label_if_changed(s_metric_titles[metric->visible_slot], title);
-    set_value_with_unit(s_metric_values[metric->visible_slot], valid, metric->value, unit,
+    set_value_with_unit(s_metric_values[metric->visible_slot], valid, display_value, unit,
                         precision_for_pid(metric->descriptor.pid),
                         s_card_value_text[metric->visible_slot],
                         sizeof(s_card_value_text[metric->visible_slot]));
     update_metric_bar(metric->visible_slot,
-                      metric->primary_commanded ? 0U : metric->descriptor.pid, metric->value,
+                      metric->primary_commanded ? 0U : metric->descriptor.pid, display_value,
                       valid, metric->descriptor.minimum, metric->descriptor.maximum,
                       esp_timer_get_time());
     set_label_if_changed(s_metric_secondary[metric->visible_slot], "");
@@ -598,6 +605,35 @@ static void expire_pid_metric_if_stale(ui_pid_metric_t *metric, int64_t now_us)
         ? PARAM_VALIDITY_STALE
         : age_us >= parameter_aging_after_us(interval_ms)
             ? PARAM_VALIDITY_AGING : PARAM_VALIDITY_VALID;
+}
+
+static bool pid_metric_display_value(ui_pid_metric_t *metric, float *value)
+{
+    if (metric == NULL || value == NULL) return false;
+
+    const int64_t now_us = esp_timer_get_time();
+    expire_pid_metric_if_stale(metric, now_us);
+    if (metric->validity != PARAM_VALIDITY_VALID &&
+        metric->validity != PARAM_VALIDITY_AGING) {
+        return false;
+    }
+
+    *value = metric->value;
+    if (metric->descriptor.pid != 0x0BU) {
+        return isfinite((double)*value);
+    }
+
+    const size_t barometric_index = find_pid_metric_index(0x33U);
+    if (barometric_index >= s_pid_metric_count) return false;
+    ui_pid_metric_t *barometric = &s_pid_metrics[barometric_index];
+    expire_pid_metric_if_stale(barometric, now_us);
+    if (barometric->validity != PARAM_VALIDITY_VALID &&
+        barometric->validity != PARAM_VALIDITY_AGING) {
+        return false;
+    }
+
+    *value = dashboard_gauge_pressure_kpa(*value, barometric->value);
+    return isfinite((double)*value);
 }
 
 static void expire_did_metric_if_stale(ui_did_metric_t *metric, int64_t now_us)
@@ -660,22 +696,18 @@ static void update_voltage_label(int64_t now_us)
 
 static bool is_engine_oil_temperature(const ui_did_metric_t *metric)
 {
-    const char *name = metric->name;
-    const uint16_t did = (uint16_t)metric->key;
-    const bool oil_name =
-        strncmp(name, "Engine oil temperature", strlen("Engine oil temperature")) == 0 ||
-        strncmp(name, "Calculated engine oil temperature",
-                strlen("Calculated engine oil temperature")) == 0;
-    return (metric->key >> 24U) == DIAG_ECU_ROLE_ENGINE &&
-           (did == 0x11BDU || did == 0x11BEU || oil_name) &&
-           (strcmp(metric->unit, "C") == 0 || strcmp(metric->unit, "degC") == 0);
+    return uds_did_engine_oil_priority((diag_ecu_role_t)(metric->key >> 24U),
+                                       (uint8_t)(metric->key >> 16U),
+                                       (uint16_t)metric->key,
+                                       metric->name, metric->unit) != 0U;
 }
 
-static bool is_engine_oil_temperature_variant2(const ui_did_metric_t *metric)
+static size_t find_oil_did_candidate(void)
 {
-    return (metric->key >> 24U) == DIAG_ECU_ROLE_ENGINE &&
-           (uint16_t)metric->key == 0x11BEU &&
-           (strcmp(metric->unit, "C") == 0 || strcmp(metric->unit, "degC") == 0);
+    for (size_t i = 0U; i < s_did_metric_count; ++i) {
+        if (is_engine_oil_temperature(&s_did_metrics[i])) return i;
+    }
+    return s_did_metric_count;
 }
 
 static void update_temperature_headers(int64_t now_us)
@@ -686,29 +718,20 @@ static void update_temperature_headers(int64_t now_us)
 
     bool oil_valid = false;
     float oil_value = 0.0f;
-    for (size_t i = 0U; i < s_did_metric_count; ++i) {
-        const ui_did_metric_t *metric = &s_did_metrics[i];
-        if (is_engine_oil_temperature_variant2(metric) &&
-            did_value_is_fresh(metric, now_us)) {
-            oil_valid = true;
-            oil_value = metric->value;
-            break;
-        }
-    }
     const size_t oil_index = find_pid_metric_index(0x5CU);
-    if (!oil_valid && oil_index < s_pid_metric_count &&
-        pid_value_is_fresh(&s_pid_metrics[oil_index], now_us)) {
+    const bool pid_supported = oil_index < s_pid_metric_count;
+    const bool pid_fresh = pid_supported && pid_value_is_fresh(&s_pid_metrics[oil_index], now_us);
+    const size_t candidate = pid_supported ? s_did_metric_count : find_oil_did_candidate();
+    const bool candidate_fresh = candidate < s_did_metric_count &&
+        did_value_is_fresh(&s_did_metrics[candidate], now_us);
+    const dashboard_oil_source_t source = dashboard_oil_source(
+        pid_supported, pid_fresh, candidate_fresh);
+    if (source == DASHBOARD_OIL_PID) {
         oil_valid = true;
         oil_value = s_pid_metrics[oil_index].value;
-    } else if (!oil_valid) {
-        for (size_t i = 0U; i < s_did_metric_count; ++i) {
-            const ui_did_metric_t *metric = &s_did_metrics[i];
-            if (did_value_is_fresh(metric, now_us) && is_engine_oil_temperature(metric)) {
-                oil_valid = true;
-                oil_value = metric->value;
-                break;
-            }
-        }
+    } else if (source == DASHBOARD_OIL_DID_CANDIDATE) {
+        oil_valid = true;
+        oil_value = s_did_metrics[candidate].value;
     }
 
     const size_t coolant_index = find_pid_metric_index(0x05U);
@@ -810,6 +833,16 @@ static void focus_add_aux_metric(vehicle_ui_focus_t *focus, uint32_t key)
     }
 }
 
+static bool focus_contains_metric_key(const vehicle_ui_focus_t *focus,
+                                      uint32_t key)
+{
+    if (focus == NULL) return false;
+    for (uint8_t i = 0U; i < focus->metric_count; ++i) {
+        if (focus->metric_keys[i] == key) return true;
+    }
+    return false;
+}
+
 static void publish_focus(int64_t now_us)
 {
     vehicle_ui_focus_t focus = {.active = s_dashboard_active && s_catalog_initialized};
@@ -832,27 +865,26 @@ static void publish_focus(int64_t now_us)
         focus_add_aux_metric(&focus,
                              vehicle_ui_pid_focus_key(header_pids[i]));
     }
-    /* Oil header prefers DID 0x11BE; other headers use DIDs when standard PIDs are stale. */
+    if (focus.active &&
+        focus_contains_metric_key(&focus, vehicle_ui_pid_focus_key(0x0BU))) {
+        focus_add_aux_metric(&focus, vehicle_ui_pid_focus_key(0x33U));
+    }
+    /* A supported oil PID remains authoritative even while its value is stale. */
     const uint8_t did_fallback_pids[] = {0x5CU, 0x42U};
     for (size_t h = 0; focus.active && h < sizeof(did_fallback_pids); ++h) {
         const size_t index = find_pid_metric_index(did_fallback_pids[h]);
-        if (h != 0U && index < s_pid_metric_count &&
-            pid_value_is_fresh(&s_pid_metrics[index], now_us)) continue;
+        if (index < s_pid_metric_count &&
+            (h == 0U || pid_value_is_fresh(&s_pid_metrics[index], now_us))) continue;
         size_t chosen = s_did_metric_count;
         if (h == 0U) {
-            for (size_t i = 0U; i < s_did_metric_count; ++i) {
-                if (is_engine_oil_temperature_variant2(&s_did_metrics[i])) {
-                    chosen = i;
-                    break;
-                }
-            }
+            chosen = find_oil_did_candidate();
         }
         for (size_t i = 0; i < s_did_metric_count; ++i) {
+            if (h == 0U) break;
             if (chosen < s_did_metric_count) break;
             const ui_did_metric_t *metric = &s_did_metrics[i];
-            const bool match = h == 0U ? is_engine_oil_temperature(metric)
-                : ((metric->key >> 24U) == DIAG_ECU_ROLE_ENGINE &&
-                   dashboard_is_voltage_did((uint16_t)metric->key, metric->name, metric->unit));
+            const bool match = (metric->key >> 24U) == DIAG_ECU_ROLE_ENGINE &&
+                dashboard_is_voltage_did((uint16_t)metric->key, metric->name, metric->unit);
             if (!match) continue;
             if (chosen == s_did_metric_count) chosen = i;
             if (did_value_is_fresh(metric, now_us)) {
@@ -1057,13 +1089,29 @@ static void stale_timer_event(lv_timer_t *timer)
             if (metric == NULL) continue;
             const parameter_validity_t previous_validity = metric->validity;
             expire_pid_metric_if_stale(metric, now_us);
-            if (metric->validity != previous_validity) {
+            bool dependency_validity_changed = false;
+            if (metric->descriptor.pid == 0x0BU) {
+                const size_t barometric_index = find_pid_metric_index(0x33U);
+                if (barometric_index < s_pid_metric_count) {
+                    ui_pid_metric_t *barometric = &s_pid_metrics[barometric_index];
+                    const parameter_validity_t barometric_previous =
+                        barometric->validity;
+                    expire_pid_metric_if_stale(barometric, now_us);
+                    dependency_validity_changed =
+                        barometric->validity != barometric_previous;
+                }
+            }
+            if (metric->validity != previous_validity ||
+                dependency_validity_changed) {
                 update_pid_metric_labels(metric);
             }
             if (metric->validity == PARAM_VALIDITY_VALID ||
                 metric->validity == PARAM_VALIDITY_AGING) {
+                float display_value = metric->value;
+                const bool display_valid =
+                    pid_metric_display_value(metric, &display_value);
                 update_metric_bar(i, metric->primary_commanded ? 0U : metric->descriptor.pid,
-                                  metric->value, true,
+                                  display_value, display_valid,
                                   metric->descriptor.minimum, metric->descriptor.maximum,
                                   now_us);
             }
@@ -1316,6 +1364,12 @@ static void update_parameter_display_values(uint8_t pid, float value,
                                    metric->validity == PARAM_VALIDITY_AGING) &&
                                   secondary_valid;
         update_pid_metric_labels(metric);
+        if (pid == 0x33U) {
+            const size_t map_index = find_pid_metric_index(0x0BU);
+            if (map_index < s_pid_metric_count) {
+                update_pid_metric_labels(&s_pid_metrics[map_index]);
+            }
+        }
         if (pid == 0x42U) {
             update_voltage_label(esp_timer_get_time());
         }

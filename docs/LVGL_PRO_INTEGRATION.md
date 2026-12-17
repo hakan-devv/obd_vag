@@ -39,11 +39,10 @@ pages, not the number of metrics. Stale or invalid readings show `--`.
 The header displays fresh PID 0x42 control-module voltage, or fresh decoded DID
 0xF442 control-module/terminal 30 voltage if the PID is unavailable or stale.
 These are ECU readings, not independent battery measurements. Coolant uses PID
-0x05. Engine oil temperature uses PID
-0x5C when fresh; otherwise a fresh decoded engine-oil-temperature DID in
-Celsius is used if available. Unsupported or stale header values show `--`.
-The stale window is three times the polling interval, except windows of
-500 ms or less are extended to 800 ms; polling intervals themselves do not change.
+0x05. Engine oil temperature uses supported PID 0x5C; only if it is unsupported
+can a selected engine-oil-temperature DID in Celsius be used. Unsupported or stale header values show `--`.
+The stale window is `max(8000 ms, min(5 * interval + 3000 ms, interval + 15000 ms))`;
+polling intervals themselves do not change.
 CAN and OBD status
 text reflects the events reported by the diagnostic client, not a continuous
 physical-link monitor. `CAN OFFLINE` means that the discovery scan found no
@@ -63,7 +62,12 @@ using the reported pressure without converting it to gauge pressure. Pressure
 references and normal values depend on the vehicle. A commanded-only PID 0x70
 is labelled `Commanded boost pressure` and uses a neutral bar instead of these thresholds.
 For intake-air PID 0x0F they begin at 60/80/90 C, and for EGT PIDs 0x78/0x79
-at 700/850/950 C. Matching Celsius engine-oil DIDs use the PID 0x5C colours.
+at 700/850/950 C. Engine-oil DIDs do not appear as metric cards.
+The oil header prefers supported PID 0x5C and shows `--` if it is stale. When
+that PID is unsupported, the header displays the selected fresh, plausible DID.
+The selected DID remains fixed for the connection and the other oil candidates
+are not displayed or continuously polled. The candidate is not necessarily
+verified for this vehicle.
 RPM PID 0x0C uses a 0–8000 rpm display scale, with orange/red/blinking at
 3250/4100/5000 rpm. These fixed illustrative thresholds do not account for
 different engine redlines.

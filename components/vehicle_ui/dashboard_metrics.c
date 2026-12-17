@@ -13,12 +13,25 @@ const char *dashboard_display_unit(const char *unit)
     return unit != NULL && strcmp(unit, "kPa") == 0 ? "bar" : unit;
 }
 
+float dashboard_gauge_pressure_kpa(float manifold_absolute_kpa,
+                                   float barometric_kpa)
+{
+    return manifold_absolute_kpa - barometric_kpa;
+}
+
 bool dashboard_is_voltage_did(uint16_t did, const char *name, const char *unit)
 {
     return did == 0xF442U && name != NULL && unit != NULL &&
            strcmp(unit, "V") == 0 &&
            (strcmp(name, "Control module voltage") == 0 ||
             strcmp(name, "Control module / terminal 30 voltage") == 0);
+}
+
+dashboard_oil_source_t dashboard_oil_source(bool pid_supported, bool pid_fresh,
+                                             bool did_fresh)
+{
+    if (pid_supported) return pid_fresh ? DASHBOARD_OIL_PID : DASHBOARD_OIL_UNAVAILABLE;
+    return did_fresh ? DASHBOARD_OIL_DID_CANDIDATE : DASHBOARD_OIL_UNAVAILABLE;
 }
 
 dashboard_bar_t dashboard_bar_for_pid(uint8_t pid, float value, bool valid,

@@ -1,0 +1,44 @@
+# OBD_VAG Telemetry UI
+
+An editable **LVGL Pro** design project for the 320x240 landscape CrowPanel
+telemetry display. This is the older design; firmware now uses the SquareLine
+project in `../squareline_obd_vag/`.
+
+## What's inside
+
+- `project.xml`: Display targets and the LVGL version to build against
+- `globals.xml`: The place for project-wide constants, colors, fonts, styles, and subjects
+- `screens/home/home.xml`: The dashboard and its four adaptable sections
+- `components/`: Editable telemetry header and metric-section designs
+- `widgets/`: Custom widgets, if needed later
+- `images/`, `fonts/`: Assets, converted and compiled in by the Editor
+- `sim/`: The built-in simulator, see [`sim/README.md`](sim/README.md)
+
+## Where to start
+
+Open the project in LVGL Pro Editor to preview and edit the screen and reusable
+components. **Ctrl+E** exports C code for this design; **Ctrl+B** also
+compiles it. The preview values in `globals.xml` are examples, not vehicle
+readings. For the active firmware design, see
+[`LVGL_PRO_INTEGRATION.md`](../../docs/LVGL_PRO_INTEGRATION.md).
+
+If you would rather start from something that already works, create a project from the
+**basic** template, or from any of the examples and tutorials on the Editor's launch screen.
+
+## Learn more
+
+Check out the docs at **<https://lvgl.io/docs/pro>**. These are the key pages to learn XML:
+
+- [XML overview](https://lvgl.io/docs/pro/syntax/overview): Basics of the syntax
+- [Components](https://lvgl.io/docs/pro/syntax/components), [Widgets](https://lvgl.io/docs/pro/syntax/widgets) and [Screens](https://lvgl.io/docs/pro/syntax/screens): The basic building blocks of a UI
+- [Built-in widgets](https://lvgl.io/docs/pro/built_in_widgets): the XML API of `lv_obj`, `lv_button`, `lv_slider`, etc, and all the style properties
+- [Styles](https://lvgl.io/docs/pro/syntax/styles) and [Constants](https://lvgl.io/docs/pro/syntax/constants): To make UIs more maintainable
+- [Data binding](https://lvgl.io/docs/pro/syntax/data-binding): Connect the UI to your application data
+- [Testing](https://lvgl.io/docs/pro/syntax/testing) and the [CLI](https://lvgl.io/docs/pro/cli): To validate your work automatically
+- [AI integration](https://lvgl.io/docs/pro/ai): For agents to learn how to work effectively with LVGL Pro and the XML
+
+The [**lvgl/lvgl_pro**](https://github.com/lvgl/lvgl_pro) repository is also worth checking. It contains examples, tutorials, and
+[`lvgl_widgets_xml/`](https://github.com/lvgl/lvgl_pro/tree/master/lvgl_widgets_xml) with the XML schema of LVGL's built-in widgets.
+Both humans and agents can check exactly which properties, enums, styles, and other elements are available. See
+[lv_slider.xml](https://github.com/lvgl/lvgl_pro/blob/master/lvgl_widgets_xml/v9.6.0/lv_slider.xml) as an example.
+AI agents can clone the whole repo or get only one file.

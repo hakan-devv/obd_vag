@@ -1,0 +1,1651 @@
+
+C:\Users\hakan\Desktop\obd_vag>idf.py -p COM14 monitor
+Executing action: monitor
+Running idf_monitor in directory C:\Users\hakan\Desktop\obd_vag
+Executing "D:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe D:\Espressif\frameworks\esp-idf-v5.5.2\tools/idf_monitor.py -p COM14 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 C:\Users\hakan\Desktop\obd_vag\build\obd_vag.elf C:\Users\hakan\Desktop\obd_vag\build\bootloader\bootloader.elf --force-color -m 'D:\Espressif\python_env\idf5.5_py3.11_env\Scripts\python.exe' 'D:\Espressif\frameworks\esp-idf-v5.5.2\tools\idf.py' '-p' 'COM14'"...
+--- Warning: GDB cannot open serial ports accessed as COMx
+--- Using \\.\COM14 instead...
+--- esp-idf-monitor 1.8.0 on \\.\COM14 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x28 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x158c
+load:0x403c8700,len:0xd24
+--- 0x403c8700: _stext at ??:?
+load:0x403cb700,len:0x2f34
+entry 0x403c8924
+--- 0x403c8924: call_start_cpu0 at D:/Espressif/frameworks/esp-idf-v5.5.2/components/bootloader/subproject/main/bootloader_start.c:25
+I (24) boot: ESP-IDF v5.5.2 2nd stage bootloader
+I (25) boot: compile time Nov  3 2026 20:30:02
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (28) boot: efuse block revision: v1.3
+I (31) boot.esp32s3: Boot SPI Speed : 80MHz
+I (35) boot.esp32s3: SPI Mode       : DIO
+I (39) boot.esp32s3: SPI Flash Size : 16MB
+I (43) boot: Enabling RNG early entropy source...
+I (47) boot: Partition Table:
+I (50) boot: ## Label            Usage          Type ST Offset   Length
+I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (63) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (69) boot:  2 factory          factory app      00 00 00010000 00100000
+I (76) boot: End of partition table
+I (79) esp_image: segment 0: paddr=00010020 vaddr=3c030020 size=2a820h (174112) map
+I (117) esp_image: segment 1: paddr=0003a848 vaddr=3fc95000 size=02bd4h ( 11220) load
+I (120) esp_image: segment 2: paddr=0003d424 vaddr=40374000 size=02bf4h ( 11252) load
+I (124) esp_image: segment 3: paddr=00040020 vaddr=42000020 size=2ab3ch (174908) map
+I (159) esp_image: segment 4: paddr=0006ab64 vaddr=40376bf4 size=0e3e4h ( 58340) load
+I (172) esp_image: segment 5: paddr=00078f50 vaddr=50000000 size=00020h (    32) load
+I (179) boot: Loaded app from partition at offset 0x10000
+I (179) boot: Disabling RNG early entropy source...
+I (191) cpu_start: Multicore app
+I (199) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (200) cpu_start: Pro cpu start user code
+I (200) cpu_start: cpu freq: 160000000 Hz
+I (201) app_init: Application information:
+I (205) app_init: Project name:     obd_vag
+I (209) app_init: App version:      101ccdd
+I (213) app_init: Compile time:     Nov  4 2026 23:21:10
+I (218) app_init: ELF file SHA256:  90457266f...
+I (222) app_init: ESP-IDF:          v5.5.2
+I (226) efuse_init: Min chip rev:     v0.0
+I (230) efuse_init: Max chip rev:     v0.99
+I (234) efuse_init: Chip rev:         v0.2
+I (238) heap_init: Initializing. RAM available for dynamic allocation:
+I (244) heap_init: At 3FCB4D28 len 000349E8 (210 KiB): RAM
+I (249) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (254) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (260) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (266) spi_flash: detected chip: generic
+I (269) spi_flash: flash io: dio
+I (272) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (278) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (285) main_task: Started on CPU0
+I (288) main_task: Calling app_main()
+I (292) can_driver: SPI host=1 SCK=38 MOSI=39 MISO=40 CS=42 hz=1000000 mode=0
+I (311) can_driver: CAN timing: crystal=8MHz bitrate=500000 CNF1=0x00 CNF2=0x91 CNF3=0x01
+I (312) can_driver: CNF write: 0x00 0x91 0x01
+I (312) can_driver: CNF read:  0x00 0x91 0x01
+I (316) can_driver: can_init OK; controller left in Configuration mode
+I (493) onx_display: Onboard PCF8574 reset expander initialized; LCD RST pulsed via P5
+I (493) onx_display: CST826 capacitive touch detected at I2C address 0x15 on GPIO7/GPIO8
+I (618) onx_display: ONX2432G028 ST7789 initialized: 240x320, SPI host=2 SCLK=5 MOSI=1 DC=3 CS=2 BL=6
+I (734) onx_display: CST826 touch polling task started (25 ms period); swipe horizontally to switch pages
+I (734) onx_display: ONX2432G028 LCD ready: waiting for ECU-supported PID catalog, 240x320
+I (740) app_main: MCP2515 loopback self-test skipped by configuration
+I (747) can_driver: CAN mode 1 verified by MCP2515
+W (751) can_driver: can_send rejected in mode 1
+I (756) app_main: Listen-Only TX guard passed; TXREQ clear on TXB0/TXB1/TXB2
+I (762) can_driver: CAN mode 3 verified by MCP2515
+I (767) can_driver: CAN timing: crystal=8MHz bitrate=500000 CNF1=0x00 CNF2=0x91 CNF3=0x01
+I (775) can_driver: CNF write: 0x00 0x91 0x01
+I (779) can_driver: CNF read:  0x00 0x91 0x01
+I (783) can_driver: CAN configuration updated: bitrate=500000 id-format=11-bit
+I (791) can_driver: CAN discovery RX enabled: accepting standard + extended CAN IDs; flushed 2 stale frame(s)
+I (799) can_driver: CAN mode 1 verified by MCP2515
+I (804) obd_client: Passive CAN candidate: 500 kbit/s 11-bit; listening for valid frames
+W (812) obd_client: Active OBD discovery is explicitly enabled: Listen-Only candidates first; TX only after valid bus traffic
+I (824) obd_client: Monitor ready: configured bitrate=500 kbps CAN IDs=11-bit; live bus monitoring active
+I (832) obd_client: OBD response filters configured for 11-bit addressing
+I (838) obd_client: First 24 raw CAN frames log at INFO, later frames at DEBUG; OBD PIDs use the Parameter Manager and ISO-TP
+I (849) app_main: Active OBD RPM requests ENABLED by build configuration
+I (856) app_main: Automatic vehicle identification and EXACT-only OEM DID gating enabled
+I (864) app_main: USB Serial/JTAG command console ready: 0/1/?/p/v/d
+I (870) app_main: [PID] Polling STATUS: ENABLED
+I (875) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (885) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (887) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (893) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (899) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (904) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (910) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (916) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (923) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (928) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (934) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (940) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (947) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (952) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (958) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (964) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (970) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (976) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (982) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (988) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (994) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (1000) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (1006) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+I (1012) obd_client: CAN RX id=0x130 STD dlc=5 data=[05 F0 FC FF FF]
+W (1022) obd_client: RX overflow latched flags=0x40; cleared. Cumulative observations: RX0=1 RX1=0 (latch observations, not exact lost-frame counts)
+I (1032) obd_client: MCP2515 diag: CANSTAT=0x62 EFLG=0x40 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=YES; RXavg=0.00 fps total=32 unique-IDs=1 last=STD:0x130/DLC=5 RXOVR0=1 RXOVR1=0; TEC/REC inactive in Listen-Only; not bitrate evidence
+I (1084) can_driver: CAN mode 3 verified by MCP2515
+I (1089) can_driver: OBD RX filters verified: 11-bit 0x7E8-0x7EF response family plus BMW enhanced 0x610-0x61F
+I (1090) can_driver: CAN mode 0 verified by MCP2515
+I (1092) obd_client: Bus alive at 500 kbit/s (11-bit IDs); probing OBD with 01 00
+I (1102) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x00 (SUPPORTED PID BITMAP)
+W (1115) parameter_manager: ECU 0x7E8 supports standard PID 0x01; decoder not implemented
+W (1116) parameter_manager: ECU 0x7E8 supports standard PID 0x13; decoder not implemented
+W (1124) parameter_manager: ECU 0x7E8 supports standard PID 0x1C; decoder not implemented
+I (1132) parameter_manager: PID bitmap cached ECU=STD:0x7E8 page=0x00 continuation=yes
+I (1139) obd_client: CAN/OBD verified by ECU 0x7E8: 500 kbit/s 11-bit and valid 41 00 bitmap
+W (1159) parameter_manager: ECU 0x7E9 supports standard PID 0x01; decoder not implemented
+W (1160) parameter_manager: ECU 0x7E9 supports standard PID 0x1C; decoder not implemented
+I (1165) parameter_manager: PID bitmap cached ECU=STD:0x7E9 page=0x00 continuation=yes
+I (1360) obd_client: [VEH] Starting read-only UDS identity sequence (0x22 only, automatic) on verified ECU RX=0x7E8 bitrate=500 kbit/s
+I (1362) obd_client: [VEH] Queued ECU identity DID 0xF190
+I (1380) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF190 positive response; raw data length=17 (no OEM decoder applied)
+I (1382) obd_client: [VEH_DECODE] DID=0xF190 NAME="VIN" DECODED="WBA4B5109FD328829" RAW_LEN=17 RAW=[57 42 41 34 42 35 31 30 39 46 44 33 32 38 38 32 39]
+I (1395) obd_client: [VEH_DECODE] VIN=WBA4B5109FD328829 VALID=YES WMI=WBA BRAND=BMW VDS=4B5109 MODEL_YEAR_CHAR=F PLANT=D SERIAL=328829
+I (1409) obd_client: [VEH] Queued ECU identity DID 0xF187
+W (2408) obd_client: UDS ECU index=0 transaction error=2
+I (2410) obd_client: [VEH] Queued ECU identity DID 0xF189
+W (3410) obd_client: UDS ECU index=0 transaction error=2
+I (3412) obd_client: [VEH] Queued ECU identity DID 0xF191
+W (4412) obd_client: UDS ECU index=0 transaction error=2
+I (4414) obd_client: [VEH] Queued ECU identity DID 0xF1A3
+W (5414) obd_client: UDS ECU index=0 transaction error=2
+I (5416) obd_client: [VEH] Queued ECU identity DID 0xF197
+I (6026) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=7.79 fps total=71 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=2
+I (6184) onx_display: Dashboard page 2/3
+W (6417) obd_client: UDS ECU index=0 transaction error=2
+I (6419) obd_client: [VEH] Queued ECU identity DID 0xF1AD
+I (6620) onx_display: Dashboard page 3/3
+W (7418) obd_client: UDS ECU index=0 transaction error=2
+I (7420) obd_client: [VEH] Queued ECU identity DID 0xF19E
+I (7955) onx_display: Dashboard page 2/3
+I (8363) onx_display: Dashboard page 1/3
+W (8422) obd_client: UDS ECU index=0 transaction error=2
+I (8424) obd_client: [VEH] Queued ECU identity DID 0xF1A2
+I (9396) onx_display: Dashboard page 2/3
+W (9425) obd_client: UDS ECU index=0 transaction error=2
+I (9427) obd_client: [VEH] Queued ECU identity DID 0xF1AA
+I (9829) onx_display: Dashboard page 3/3
+W (10426) obd_client: UDS ECU index=0 transaction error=2
+I (10428) obd_client: [VEH] Queued ECU identity DID 0xF17C
+I (10963) onx_display: Dashboard page 2/3
+I (11029) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=71 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=2
+W (11430) obd_client: UDS ECU index=0 transaction error=2
+I (11432) obd_client: [VEH] Queued ECU identity DID 0xF1F4
+I (11621) onx_display: Dashboard page 1/3
+W (12435) obd_client: UDS ECU index=0 transaction error=2
+I (12437) obd_client: [VEH] Queued ECU identity DID 0xF1A5
+W (13437) obd_client: UDS ECU index=0 transaction error=2
+I (13439) obd_client: [VEH] Queued ECU identity DID 0xF804
+W (14439) obd_client: UDS ECU index=0 transaction error=2
+I (14441) obd_client: [VEH] Queued ECU identity DID 0xF806
+W (15441) obd_client: UDS ECU index=0 transaction error=2
+I (15443) obd_client: [VEH] Queued ECU identity DID 0xF180
+I (16033) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=71 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=2
+W (16443) obd_client: UDS ECU index=0 transaction error=2
+I (16445) obd_client: [VEH] Queued ECU identity DID 0xF181
+W (17445) obd_client: UDS ECU index=0 transaction error=2
+I (17447) obd_client: [VEH] Queued ECU identity DID 0xF182
+W (18447) obd_client: UDS ECU index=0 transaction error=2
+I (18448) obd_client: [VEH] Queued ECU identity DID 0xF183
+W (19448) obd_client: UDS ECU index=0 transaction error=2
+I (19450) obd_client: [VEH] Queued ECU identity DID 0xF184
+W (20450) obd_client: UDS ECU index=0 transaction error=2
+I (20452) obd_client: [VEH] Queued ECU identity DID 0xF185
+I (21037) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=71 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=2
+W (21452) obd_client: UDS ECU index=0 transaction error=2
+I (21454) obd_client: [VEH] Queued ECU identity DID 0xF186
+I (21469) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF186 positive response; raw data length=2 (no OEM decoder applied)
+I (21470) obd_client: [VEH_DECODE] DID=0xF186 NAME="Active diagnostic session" DECODED="01 81" RAW_LEN=2 RAW=[01 81]
+I (21482) obd_client: [VEH] Queued ECU identity DID 0xF188
+W (22486) obd_client: UDS ECU index=0 transaction error=2
+I (22488) obd_client: [VEH] Queued ECU identity DID 0xF18A
+W (23488) obd_client: UDS ECU index=0 transaction error=2
+I (23490) obd_client: [VEH] Queued ECU identity DID 0xF18B
+I (23495) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF18B positive response; raw data length=3 (no OEM decoder applied)
+I (23499) obd_client: [VEH_DECODE] DID=0xF18B NAME="ECU manufacturing date" DECODED="2014-06-05" RAW_LEN=3 RAW=[14 06 05]
+I (23511) obd_client: [VEH] Queued ECU identity DID 0xF18C
+I (23526) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF18C positive response; raw data length=10 (no OEM decoder applied)
+I (23527) obd_client: [VEH_DECODE] DID=0xF18C NAME="ECU serial number" DECODED="0031598473" RAW_LEN=10 RAW=[30 30 33 31 35 39 38 34 37 33]
+I (23541) obd_client: [VEH] Queued ECU identity DID 0xF18D
+W (24544) obd_client: UDS ECU index=0 transaction error=2
+I (24546) obd_client: [VEH] Queued ECU identity DID 0xF18E
+W (25546) obd_client: UDS ECU index=0 transaction error=2
+I (25548) obd_client: [VEH] Queued ECU identity DID 0xF192
+I (26038) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.79 fps total=75 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=2
+W (26548) obd_client: UDS ECU index=0 transaction error=2
+I (26550) obd_client: [VEH] Queued ECU identity DID 0xF193
+W (27550) obd_client: UDS ECU index=0 transaction error=2
+I (27552) obd_client: [VEH] Queued ECU identity DID 0xF194
+W (28552) obd_client: UDS ECU index=0 transaction error=2
+I (28554) obd_client: [VEH] Queued ECU identity DID 0xF195
+W (29554) obd_client: UDS ECU index=0 transaction error=2
+I (29556) obd_client: [VEH] Queued ECU identity DID 0xF196
+I (29573) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF196 positive response; raw data length=8 (no OEM decoder applied)
+I (29574) obd_client: [VEH_DECODE] DID=0xF196 NAME="Exhaust regulation/type-approval number" DECODED="000011DE" RAW_LEN=8 RAW=[30 30 30 30 31 31 44 45]
+I (29589) obd_client: [VEH] Queued ECU identity DID 0xF198
+W (30592) obd_client: UDS ECU index=0 transaction error=2
+I (30594) obd_client: [VEH] Queued ECU identity DID 0xF199
+I (31039) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.39 fps total=77 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=2
+W (31594) obd_client: UDS ECU index=0 transaction error=2
+I (31596) obd_client: [VEH] Queued ECU identity DID 0xF19A
+W (32596) obd_client: UDS ECU index=0 transaction error=2
+I (32598) obd_client: [VEH] Queued ECU identity DID 0xF19B
+W (33598) obd_client: UDS ECU index=0 transaction error=2
+I (33600) obd_client: [VEH] Queued ECU identity DID 0xF19C
+W (34600) obd_client: UDS ECU index=0 transaction error=2
+I (34602) obd_client: [VEH] Queued ECU identity DID 0xF19D
+W (35602) obd_client: UDS ECU index=0 transaction error=2
+I (35604) obd_client: [VEH] Queued ECU identity DID 0xF19F
+I (36044) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=77 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=2
+W (36604) obd_client: UDS ECU index=0 transaction error=2
+I (36605) obd_client: [VEH] ECU identity sequence complete: VIN=WBA4B5109FD328829 profile=UNKNOWN match=PARTIAL
+I (36608) obd_client: [PROFILE] BRAND=BMW VIN=WBA4B5109FD328829 MODEL_YEAR=1985 F197="UNKNOWN" ENGINE_FAMILY=UNKNOWN ECU_PROFILE=UNKNOWN MATCH=PARTIAL ROLE=ENGINE POOL_PROFILES=0
+W (36623) obd_client: [PROFILE] No DID profile for this ECU; supported-DID polling disabled (PIDs unaffected)
+I (36633) obd_client: Supported-PID discovery advancing to bitmap 0x20
+I (36641) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x20 (SUPPORTED PID BITMAP)
+W (36654) parameter_manager: ECU 0x7E8 supports standard PID 0x30; decoder not implemented
+I (36656) parameter_manager: PID bitmap cached ECU=STD:0x7E8 page=0x20 continuation=yes
+W (36665) parameter_manager: ECU 0x7E9 supports standard PID 0x30; decoder not implemented
+I (36671) parameter_manager: PID bitmap cached ECU=STD:0x7E9 page=0x20 continuation=yes
+I (36887) obd_client: Supported-PID discovery advancing to bitmap 0x40
+I (36889) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x40 (SUPPORTED PID BITMAP)
+W (36897) parameter_manager: ECU 0x7E8 supports standard PID 0x41; decoder not implemented
+I (36899) parameter_manager: PID bitmap cached ECU=STD:0x7E8 page=0x40 continuation=no
+I (37105) parameter_manager: PID bitmap cached ECU=STD:0x7E9 page=0x40 continuation=no
+I (37319) obd_client: Supported-PID discovery complete at bitmap 0x40
+I (37326) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (37533) obd_client: Engine RPM: 780 rpm (ECU CAN ID 0x7E8; response #1)
+I (37561) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (37567) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (37570) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x04
+I (37576) obd_client: Calculated engine load: 20.78 % (ECU CAN ID 0x7E8; raw length=1)
+I (37599) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x11
+I (37605) obd_client: Throttle position: 84.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (37607) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x05
+I (37614) obd_client: Coolant temperature: 89 C (ECU CAN ID 0x7E8; response #1)
+W (37634) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=3 (latch observations, not exact lost-frame counts)
+I (37638) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0B
+I (37648) obd_client: Intake manifold absolute pressure: 103.00 kPa (ECU CAN ID 0x7E8; raw length=1)
+I (37654) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x10
+I (37666) obd_client: Mass air flow: 0.88 g/s (ECU CAN ID 0x7E8; raw length=2)
+I (37668) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x24
+I (37677) obd_client: Wideband lambda S1: 2.00 lambda (ECU CAN ID 0x7E8; raw length=4)
+I (37679) obd_client: Wideband lambda S1 secondary channel: 0.913
+I (37687) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0F
+I (37697) obd_client: Intake air temperature: 39.00 C (ECU CAN ID 0x7E8; raw length=1)
+I (37701) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x45
+I (37711) obd_client: Relative throttle position: 4.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (37715) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x49
+I (37725) obd_client: Accelerator pedal position D: 14.51 % (ECU CAN ID 0x7E8; raw length=1)
+I (37730) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x4A
+I (37740) obd_client: Accelerator pedal position E: 14.51 % (ECU CAN ID 0x7E8; raw length=1)
+I (37744) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x4C
+I (37755) obd_client: Commanded throttle actuator: 0.00 % (ECU CAN ID 0x7E8; raw length=1)
+I (37758) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x23
+I (37769) obd_client: Fuel rail gauge pressure: 27010.00 kPa (ECU CAN ID 0x7E8; raw length=2)
+I (37773) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x2C
+I (37784) obd_client: Commanded EGR: 16.86 % (ECU CAN ID 0x7E8; raw length=1)
+I (37787) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x2D
+I (37797) obd_client: EGR error: 13.28 % (ECU CAN ID 0x7E8; raw length=1)
+I (37800) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x42
+I (37810) obd_client: Control module voltage: 14.46 V (ECU CAN ID 0x7E8; raw length=2)
+I (37814) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x1F
+I (37824) obd_client: Run time since engine start: 221.00 s (ECU CAN ID 0x7E8; raw length=2)
+I (37828) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x21
+I (37838) obd_client: Distance with MIL on: 0.00 km (ECU CAN ID 0x7E8; raw length=2)
+I (37842) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x31
+I (37852) obd_client: Distance since DTC clear: 14412.00 km (ECU CAN ID 0x7E8; raw length=2)
+I (37858) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x33
+I (37867) obd_client: Barometric pressure: 101.00 kPa (ECU CAN ID 0x7E8; raw length=1)
+I (37871) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x3C
+I (37881) obd_client: Catalyst temperature B1S1: 154.40 C (ECU CAN ID 0x7E8; raw length=2)
+I (37885) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x46
+I (37896) obd_client: Ambient air temperature: 7.00 C (ECU CAN ID 0x7E8; raw length=1)
+I (37899) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (37910) obd_client: Engine RPM: 779 rpm (ECU CAN ID 0x7E8; response #2)
+I (37935) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (37946) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (37948) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x11
+I (37953) obd_client: Throttle position: 84.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (38003) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38014) obd_client: Engine RPM: 781 rpm (ECU CAN ID 0x7E8; response #3)
+I (38040) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38046) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (38074) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x04
+I (38085) obd_client: Calculated engine load: 20.78 % (ECU CAN ID 0x7E8; raw length=1)
+I (38103) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38114) obd_client: Engine RPM: 780 rpm (ECU CAN ID 0x7E8; response #4)
+I (38140) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0B
+I (38145) obd_client: Intake manifold absolute pressure: 103.00 kPa (ECU CAN ID 0x7E8; raw length=1)
+I (38149) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38157) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (38160) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x10
+I (38170) obd_client: Mass air flow: 0.55 g/s (ECU CAN ID 0x7E8; raw length=2)
+I (38173) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x24
+I (38188) obd_client: Wideband lambda S1: 2.00 lambda (ECU CAN ID 0x7E8; raw length=4)
+I (38188) obd_client: Wideband lambda S1 secondary channel: 0.911
+I (38203) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x11
+I (38214) obd_client: Throttle position: 84.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (38217) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x45
+I (38228) obd_client: Relative throttle position: 4.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (38231) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38236) obd_client: Engine RPM: 780 rpm (ECU CAN ID 0x7E8; response #5)
+I (38240) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x49
+I (38249) obd_client: Accelerator pedal position D: 14.51 % (ECU CAN ID 0x7E8; raw length=1)
+I (38255) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x4A
+I (38265) obd_client: Accelerator pedal position E: 14.51 % (ECU CAN ID 0x7E8; raw length=1)
+I (38269) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x4C
+I (38280) obd_client: Commanded throttle actuator: 0.00 % (ECU CAN ID 0x7E8; raw length=1)
+I (38284) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38298) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (38332) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38348) obd_client: Engine RPM: 778 rpm (ECU CAN ID 0x7E8; response #6)
+I (38386) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38397) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (38435) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38445) obd_client: Engine RPM: 778 rpm (ECU CAN ID 0x7E8; response #7)
+I (38452) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x11
+I (38463) obd_client: Throttle position: 84.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (38487) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38498) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (38536) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38547) obd_client: Engine RPM: 781 rpm (ECU CAN ID 0x7E8; response #8)
+I (38578) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x04
+I (38584) obd_client: Calculated engine load: 21.18 % (ECU CAN ID 0x7E8; raw length=1)
+I (38607) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38618) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (38620) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x05
+I (38625) obd_client: Coolant temperature: 89 C (ECU CAN ID 0x7E8; response #2)
+I (38640) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38645) obd_client: Engine RPM: 781 rpm (ECU CAN ID 0x7E8; response #9)
+I (38648) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0B
+I (38653) obd_client: Intake manifold absolute pressure: 103.00 kPa (ECU CAN ID 0x7E8; raw length=1)
+I (38660) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x10
+I (38669) obd_client: Mass air flow: 1.52 g/s (ECU CAN ID 0x7E8; raw length=2)
+I (38677) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x24
+I (38688) obd_client: Wideband lambda S1: 2.00 lambda (ECU CAN ID 0x7E8; raw length=4)
+I (38688) obd_client: Wideband lambda S1 secondary channel: 0.901
+I (38693) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0F
+I (38708) obd_client: Intake air temperature: 39.00 C (ECU CAN ID 0x7E8; raw length=1)
+I (38710) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x11
+I (38717) obd_client: Throttle position: 84.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (38721) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38731) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+W (38733) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=6 (latch observations, not exact lost-frame counts)
+I (38747) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x45
+I (38757) obd_client: Relative throttle position: 4.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (38761) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x49
+I (38772) obd_client: Accelerator pedal position D: 14.51 % (ECU CAN ID 0x7E8; raw length=1)
+I (38776) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38786) obd_client: Engine RPM: 780 rpm (ECU CAN ID 0x7E8; response #10)
+I (38812) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x4A
+I (38828) obd_client: Accelerator pedal position E: 14.51 % (ECU CAN ID 0x7E8; raw length=1)
+I (38830) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x23
+I (38838) obd_client: Fuel rail gauge pressure: 29200.00 kPa (ECU CAN ID 0x7E8; raw length=2)
+I (38842) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x4C
+I (38852) obd_client: Commanded throttle actuator: 0.00 % (ECU CAN ID 0x7E8; raw length=1)
+I (38856) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x2C
+I (38867) obd_client: Commanded EGR: 13.33 % (ECU CAN ID 0x7E8; raw length=1)
+I (38870) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x2D
+I (38880) obd_client: EGR error: -5.47 % (ECU CAN ID 0x7E8; raw length=1)
+I (38883) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38898) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (38901) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (38907) obd_client: Engine RPM: 780 rpm (ECU CAN ID 0x7E8; response #11)
+I (38960) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x11
+I (38966) obd_client: Throttle position: 84.71 % (ECU CAN ID 0x7E8; raw length=1)
+I (38984) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (38994) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (39002) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (39014) obd_client: Engine RPM: 781 rpm (ECU CAN ID 0x7E8; response #12)
+I (39078) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x04
+I (39084) obd_client: Calculated engine load: 19.22 % (ECU CAN ID 0x7E8; raw length=1)
+I (39106) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (39116) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (39119) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0C
+I (39124) obd_client: Engine RPM: 781 rpm (ECU CAN ID 0x7E8; response #13)
+I (39148) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0B
+I (39154) obd_client: Intake manifold absolute pressure: 103.00 kPa (ECU CAN ID 0x7E8; raw length=1)
+I (39162) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x10
+I (39168) obd_client: Mass air flow: 2.08 g/s (ECU CAN ID 0x7E8; raw length=2)
+I (39180) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x24
+I (39186) obd_client: Wideband lambda S1: 2.00 lambda (ECU CAN ID 0x7E8; raw length=4)
+I (39187) obd_client: Wideband lambda S1 secondary channel: 0.902
+I (39206) obd_client: OBD Mode 01 request transmitted: ID=0x7DF PID=0x0D
+I (39207) obd_client: [PID] Polling STOPPED
+I (39207) app_main: [PID] Polling STOPPED
+I (39217) obd_client: Vehicle speed: 0.00 km/h (ECU CAN ID 0x7E8; raw length=1)
+I (41048) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=21.78 fps total=186 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=8
+W (41745) obd_client: [OEM_DID_SCAN] LittleFS support is unavailable in this build; file logging disabled and UART logging remains active
+I (41746) obd_client: [OEM_DID_SCAN] Started for ECU=ENGINE queue_count=273 state=RUNNING
+I (41754) obd_client: [OEM_DID_SCAN] Broad powertrain sweep queued: engine candidates, configured VAG TCU candidates, then BMW DME/EGS candidates on supported 11-bit 500-kbit/s addressing
+I (41770) app_main: [DID] Broad engine + TCU candidate scan started (Haldex route is not enabled)
+I (41781) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF180 TX_UDS=[22 F1 80] STATUS=REQUEST_SENT DECODER=ASCII
+W (42781) obd_client: UDS ECU index=0 transaction error=2
+I (42781) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF180 TX_UDS=[22 F1 80] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (42789) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF181 TX_UDS=[22 F1 81] STATUS=REQUEST_SENT DECODER=ASCII
+W (43789) obd_client: UDS ECU index=0 transaction error=2
+I (43789) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF181 TX_UDS=[22 F1 81] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (43797) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF182 TX_UDS=[22 F1 82] STATUS=REQUEST_SENT DECODER=ASCII
+W (44797) obd_client: UDS ECU index=0 transaction error=2
+I (44797) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF182 TX_UDS=[22 F1 82] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (44805) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF183 TX_UDS=[22 F1 83] STATUS=REQUEST_SENT DECODER=ASCII
+W (45805) obd_client: UDS ECU index=0 transaction error=2
+I (45805) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF183 TX_UDS=[22 F1 83] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (45813) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF184 TX_UDS=[22 F1 84] STATUS=REQUEST_SENT DECODER=ASCII
+I (46048) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=186 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=8
+W (46813) obd_client: UDS ECU index=0 transaction error=2
+I (46813) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF184 TX_UDS=[22 F1 84] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (46821) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF185 TX_UDS=[22 F1 85] STATUS=REQUEST_SENT DECODER=ASCII
+W (47821) obd_client: UDS ECU index=0 transaction error=2
+I (47821) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF185 TX_UDS=[22 F1 85] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (47829) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF186 TX_UDS=[22 F1 86] STATUS=REQUEST_SENT DECODER=ASCII
+I (47844) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF186 positive response; raw data length=2 (no OEM decoder applied)
+I (47850) obd_client: [OEM_DID_SCAN] TIME=47585 ECU=ENGINE CAN_FORMAT=11BIT BITRATE=500 TX_CAN_ID=0x7E0 RX_CAN_ID=0x7E8 SERVICE=0x22 IDENTIFIER=0xF186 TX_UDS=[22 F1 86] RX_UDS=[01 81] STATUS=POSITIVE DATA_LENGTH=2 DATA=[01 81] DECODER=ASCII DURATION_MS=23
+I (47873) obd_client: [OEM_DID_DECODE] DID=0xF186 NAME="Active diagnostic session" STATUS=RAW_ONLY DATA_LENGTH=2 DATA=[01 81] UNIT=ASCII/HEX
+I (47887) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF188 TX_UDS=[22 F1 88] STATUS=REQUEST_SENT DECODER=ASCII
+W (48886) obd_client: UDS ECU index=0 transaction error=2
+I (48886) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF188 TX_UDS=[22 F1 88] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (48894) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18A TX_UDS=[22 F1 8A] STATUS=REQUEST_SENT DECODER=ASCII
+W (49894) obd_client: UDS ECU index=0 transaction error=2
+I (49894) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18A TX_UDS=[22 F1 8A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (49902) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18B TX_UDS=[22 F1 8B] STATUS=REQUEST_SENT DECODER=ASCII
+I (49917) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF18B positive response; raw data length=3 (no OEM decoder applied)
+I (49923) obd_client: [OEM_DID_SCAN] TIME=49658 ECU=ENGINE CAN_FORMAT=11BIT BITRATE=500 TX_CAN_ID=0x7E0 RX_CAN_ID=0x7E8 SERVICE=0x22 IDENTIFIER=0xF18B TX_UDS=[22 F1 8B] RX_UDS=[14 06 05] STATUS=POSITIVE DATA_LENGTH=3 DATA=[14 06 05] DECODER=ASCII DURATION_MS=23
+I (49946) obd_client: [OEM_DID_DECODE] DID=0xF18B NAME="ECU manufacturing date" STATUS=RAW_ONLY DATA_LENGTH=3 DATA=[14 06 05] UNIT=ASCII/HEX
+I (49960) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18C TX_UDS=[22 F1 8C] STATUS=REQUEST_SENT DECODER=ASCII
+I (49982) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF18C positive response; raw data length=10 (no OEM decoder applied)
+I (49983) obd_client: [OEM_DID_SCAN] TIME=49718 ECU=ENGINE CAN_FORMAT=11BIT BITRATE=500 TX_CAN_ID=0x7E0 RX_CAN_ID=0x7E8 SERVICE=0x22 IDENTIFIER=0xF18C TX_UDS=[22 F1 8C] RX_UDS=[30 30 33 31 35 39 38 34 37 33] STATUS=POSITIVE DATA_LENGTH=10 DATA=[30 30 33 31 35 39 38 34 37 33] DECODER=ASCII DURATION_MS=24
+I (50010) obd_client: [OEM_DID_DECODE] DID=0xF18C NAME="ECU serial number" STATUS=RAW_ONLY DATA_LENGTH=10 DATA=[30 30 33 31 35 39 38 34 37 33] UNIT=ASCII/HEX
+I (50026) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18D TX_UDS=[22 F1 8D] STATUS=REQUEST_SENT DECODER=ASCII
+W (51025) obd_client: UDS ECU index=0 transaction error=2
+I (51025) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18D TX_UDS=[22 F1 8D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (51033) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18E TX_UDS=[22 F1 8E] STATUS=REQUEST_SENT DECODER=ASCII
+I (51053) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.79 fps total=190 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=8
+W (52033) obd_client: UDS ECU index=0 transaction error=2
+I (52033) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF18E TX_UDS=[22 F1 8E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (52041) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF192 TX_UDS=[22 F1 92] STATUS=REQUEST_SENT DECODER=ASCII
+W (53041) obd_client: UDS ECU index=0 transaction error=2
+I (53041) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF192 TX_UDS=[22 F1 92] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (53049) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF193 TX_UDS=[22 F1 93] STATUS=REQUEST_SENT DECODER=ASCII
+W (54049) obd_client: UDS ECU index=0 transaction error=2
+I (54049) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF193 TX_UDS=[22 F1 93] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (54057) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF194 TX_UDS=[22 F1 94] STATUS=REQUEST_SENT DECODER=ASCII
+W (55057) obd_client: UDS ECU index=0 transaction error=2
+I (55057) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF194 TX_UDS=[22 F1 94] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (55065) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF195 TX_UDS=[22 F1 95] STATUS=REQUEST_SENT DECODER=ASCII
+I (56055) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=190 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=8
+W (56065) obd_client: UDS ECU index=0 transaction error=2
+I (56065) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF195 TX_UDS=[22 F1 95] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (56079) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF196 TX_UDS=[22 F1 96] STATUS=REQUEST_SENT DECODER=ASCII
+I (56101) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0xF196 positive response; raw data length=8 (no OEM decoder applied)
+I (56102) obd_client: [OEM_DID_SCAN] TIME=55837 ECU=ENGINE CAN_FORMAT=11BIT BITRATE=500 TX_CAN_ID=0x7E0 RX_CAN_ID=0x7E8 SERVICE=0x22 IDENTIFIER=0xF196 TX_UDS=[22 F1 96] RX_UDS=[30 30 30 30 31 31 44 45] STATUS=POSITIVE DATA_LENGTH=8 DATA=[30 30 30 30 31 31 44 45] DECODER=ASCII DURATION_MS=24
+I (56128) obd_client: [OEM_DID_DECODE] DID=0xF196 NAME="Exhaust regulation/type-approval number" STATUS=RAW_ONLY DATA_LENGTH=8 DATA=[30 30 30 30 31 31 44 45] UNIT=ASCII/HEX
+I (56144) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF198 TX_UDS=[22 F1 98] STATUS=REQUEST_SENT DECODER=ASCII
+W (57144) obd_client: UDS ECU index=0 transaction error=2
+I (57144) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF198 TX_UDS=[22 F1 98] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (57152) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF199 TX_UDS=[22 F1 99] STATUS=REQUEST_SENT DECODER=ASCII
+W (58152) obd_client: UDS ECU index=0 transaction error=2
+I (58152) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF199 TX_UDS=[22 F1 99] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (58160) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19A TX_UDS=[22 F1 9A] STATUS=REQUEST_SENT DECODER=ASCII
+W (59160) obd_client: UDS ECU index=0 transaction error=2
+I (59160) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19A TX_UDS=[22 F1 9A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (59168) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19B TX_UDS=[22 F1 9B] STATUS=REQUEST_SENT DECODER=ASCII
+W (60168) obd_client: UDS ECU index=0 transaction error=2
+I (60168) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19B TX_UDS=[22 F1 9B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (60175) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19C TX_UDS=[22 F1 9C] STATUS=REQUEST_SENT DECODER=ASCII
+I (61056) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.39 fps total=192 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=8
+W (61176) obd_client: UDS ECU index=0 transaction error=2
+I (61176) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19C TX_UDS=[22 F1 9C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (61184) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19D TX_UDS=[22 F1 9D] STATUS=REQUEST_SENT DECODER=ASCII
+W (62184) obd_client: UDS ECU index=0 transaction error=2
+I (62184) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19D TX_UDS=[22 F1 9D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (62192) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19F TX_UDS=[22 F1 9F] STATUS=REQUEST_SENT DECODER=ASCII
+W (63192) obd_client: UDS ECU index=0 transaction error=2
+I (63192) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF19F TX_UDS=[22 F1 9F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (63200) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x15E7 TX_UDS=[22 15 E7] STATUS=REQUEST_SENT DECODER=typed
+W (64200) obd_client: UDS ECU index=0 transaction error=2
+I (64200) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x15E7 TX_UDS=[22 15 E7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (64207) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D3 TX_UDS=[22 10 D3] STATUS=REQUEST_SENT DECODER=typed
+W (65208) obd_client: UDS ECU index=0 transaction error=2
+I (65208) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D3 TX_UDS=[22 10 D3] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (65216) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DE TX_UDS=[22 10 DE] STATUS=REQUEST_SENT DECODER=typed
+I (66061) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=192 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=8
+W (66216) obd_client: UDS ECU index=0 transaction error=2
+I (66216) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DE TX_UDS=[22 10 DE] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (66224) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x128C TX_UDS=[22 12 8C] STATUS=REQUEST_SENT DECODER=typed
+W (67224) obd_client: UDS ECU index=0 transaction error=2
+I (67224) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x128C TX_UDS=[22 12 8C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (67232) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2003 TX_UDS=[22 20 03] STATUS=REQUEST_SENT DECODER=typed
+W (67255) obd_client: UDS ECU index=0 transaction error=1
+I (67255) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2003 TX_UDS=[22 20 03] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=24
+W (67262) obd_client: UDS ECU index=0 transaction error=1
+W (67267) obd_client: UDS ECU index=0 transaction error=1
+W (67272) obd_client: UDS ECU index=0 transaction error=1
+W (67277) obd_client: UDS ECU index=0 transaction error=1
+W (67282) obd_client: UDS ECU index=0 transaction error=1
+W (67287) obd_client: UDS ECU index=0 transaction error=1
+I (67294) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E6 TX_UDS=[22 10 E6] STATUS=REQUEST_SENT DECODER=typed
+W (67303) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=9 (latch observations, not exact lost-frame counts)
+W (68296) obd_client: UDS ECU index=0 transaction error=2
+I (68296) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E6 TX_UDS=[22 10 E6] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (68304) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E5 TX_UDS=[22 10 E5] STATUS=REQUEST_SENT DECODER=typed
+W (69304) obd_client: UDS ECU index=0 transaction error=2
+I (69304) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E5 TX_UDS=[22 10 E5] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (69312) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1126 TX_UDS=[22 11 26] STATUS=REQUEST_SENT DECODER=typed
+W (70312) obd_client: UDS ECU index=0 transaction error=2
+I (70312) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1126 TX_UDS=[22 11 26] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (70319) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1127 TX_UDS=[22 11 27] STATUS=REQUEST_SENT DECODER=typed
+I (71065) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=1.79 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (71320) obd_client: UDS ECU index=0 transaction error=2
+I (71320) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1127 TX_UDS=[22 11 27] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (71328) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13FC TX_UDS=[22 13 FC] STATUS=REQUEST_SENT DECODER=typed
+I (72249) onx_display: Dashboard page 2/8
+W (72330) obd_client: UDS ECU index=0 transaction error=2
+I (72331) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13FC TX_UDS=[22 13 FC] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (72339) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13FA TX_UDS=[22 13 FA] STATUS=REQUEST_SENT DECODER=typed
+I (73159) onx_display: Dashboard page 3/8
+W (73341) obd_client: UDS ECU index=0 transaction error=2
+I (73342) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13FA TX_UDS=[22 13 FA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (73350) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13FD TX_UDS=[22 13 FD] STATUS=REQUEST_SENT DECODER=typed
+I (73943) onx_display: Dashboard page 4/8
+W (74352) obd_client: UDS ECU index=0 transaction error=2
+I (74352) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13FD TX_UDS=[22 13 FD] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1003
+I (74360) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1211 TX_UDS=[22 12 11] STATUS=REQUEST_SENT DECODER=typed
+I (74580) onx_display: Dashboard page 5/8
+I (75339) onx_display: Dashboard page 6/8
+W (75363) obd_client: UDS ECU index=0 transaction error=2
+I (75363) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1211 TX_UDS=[22 12 11] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (75371) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x120F TX_UDS=[22 12 0F] STATUS=REQUEST_SENT DECODER=typed
+I (75974) onx_display: Dashboard page 7/8
+I (76070) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (76371) obd_client: UDS ECU index=0 transaction error=2
+I (76371) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x120F TX_UDS=[22 12 0F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (76379) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1210 TX_UDS=[22 12 10] STATUS=REQUEST_SENT DECODER=typed
+I (76485) onx_display: Dashboard page 8/8
+W (77379) obd_client: UDS ECU index=0 transaction error=2
+I (77379) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1210 TX_UDS=[22 12 10] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (77387) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3960 TX_UDS=[22 39 60] STATUS=REQUEST_SENT DECODER=typed
+W (78387) obd_client: UDS ECU index=0 transaction error=2
+I (78387) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3960 TX_UDS=[22 39 60] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (78394) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3961 TX_UDS=[22 39 61] STATUS=REQUEST_SENT DECODER=typed
+W (79395) obd_client: UDS ECU index=0 transaction error=2
+I (79395) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3961 TX_UDS=[22 39 61] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (79403) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3962 TX_UDS=[22 39 62] STATUS=REQUEST_SENT DECODER=typed
+W (80403) obd_client: UDS ECU index=0 transaction error=2
+I (80403) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3962 TX_UDS=[22 39 62] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (80411) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10A7 TX_UDS=[22 10 A7] STATUS=REQUEST_SENT DECODER=typed
+I (80424) onx_display: Dashboard page 7/8
+I (80932) onx_display: Dashboard page 6/8
+I (81073) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+I (81366) onx_display: Dashboard page 5/8
+W (81413) obd_client: UDS ECU index=0 transaction error=2
+I (81413) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10A7 TX_UDS=[22 10 A7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1003
+I (81423) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BD TX_UDS=[22 11 BD] STATUS=REQUEST_SENT DECODER=typed
+I (81800) onx_display: Dashboard page 4/8
+I (82209) onx_display: Dashboard page 3/8
+W (82425) obd_client: UDS ECU index=0 transaction error=2
+I (82425) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BD TX_UDS=[22 11 BD] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1003
+I (82433) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1632 TX_UDS=[22 16 32] STATUS=REQUEST_SENT DECODER=typed
+I (82719) onx_display: Dashboard page 2/8
+I (83227) onx_display: Dashboard page 1/8
+W (83432) obd_client: UDS ECU index=0 transaction error=2
+I (83432) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1632 TX_UDS=[22 16 32] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1000
+I (83440) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1102 TX_UDS=[22 11 02] STATUS=REQUEST_SENT DECODER=typed
+W (84440) obd_client: UDS ECU index=0 transaction error=2
+I (84440) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1102 TX_UDS=[22 11 02] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (84448) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x15B7 TX_UDS=[22 15 B7] STATUS=REQUEST_SENT DECODER=typed
+W (85448) obd_client: UDS ECU index=0 transaction error=2
+I (85448) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x15B7 TX_UDS=[22 15 B7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (85456) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x201A TX_UDS=[22 20 1A] STATUS=REQUEST_SENT DECODER=typed
+I (86076) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (86456) obd_client: UDS ECU index=0 transaction error=2
+I (86456) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x201A TX_UDS=[22 20 1A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (86464) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x179E TX_UDS=[22 17 9E] STATUS=REQUEST_SENT DECODER=typed
+W (87464) obd_client: UDS ECU index=0 transaction error=2
+I (87464) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x179E TX_UDS=[22 17 9E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (87472) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x202F TX_UDS=[22 20 2F] STATUS=REQUEST_SENT DECODER=typed
+W (88472) obd_client: UDS ECU index=0 transaction error=2
+I (88472) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x202F TX_UDS=[22 20 2F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (88480) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x40D5 TX_UDS=[22 40 D5] STATUS=REQUEST_SENT DECODER=typed
+W (89480) obd_client: UDS ECU index=0 transaction error=2
+I (89480) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x40D5 TX_UDS=[22 40 D5] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (89488) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x51D4 TX_UDS=[22 51 D4] STATUS=REQUEST_SENT DECODER=typed
+W (90488) obd_client: UDS ECU index=0 transaction error=2
+I (90488) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x51D4 TX_UDS=[22 51 D4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (90495) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1065 TX_UDS=[22 10 65] STATUS=REQUEST_SENT DECODER=typed
+I (91076) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (91496) obd_client: UDS ECU index=0 transaction error=2
+I (91496) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1065 TX_UDS=[22 10 65] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (91504) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x120E TX_UDS=[22 12 0E] STATUS=REQUEST_SENT DECODER=typed
+W (92504) obd_client: UDS ECU index=0 transaction error=2
+I (92504) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x120E TX_UDS=[22 12 0E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (92512) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x523B TX_UDS=[22 52 3B] STATUS=REQUEST_SENT DECODER=typed
+W (93512) obd_client: UDS ECU index=0 transaction error=2
+I (93512) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x523B TX_UDS=[22 52 3B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (93520) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1212 TX_UDS=[22 12 12] STATUS=REQUEST_SENT DECODER=typed
+W (94520) obd_client: UDS ECU index=0 transaction error=2
+I (94520) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1212 TX_UDS=[22 12 12] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (94527) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E9 TX_UDS=[22 10 E9] STATUS=REQUEST_SENT DECODER=typed
+W (95528) obd_client: UDS ECU index=0 transaction error=2
+I (95528) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E9 TX_UDS=[22 10 E9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (95536) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1230 TX_UDS=[22 12 30] STATUS=REQUEST_SENT DECODER=typed
+I (96081) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (96536) obd_client: UDS ECU index=0 transaction error=2
+I (96536) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1230 TX_UDS=[22 12 30] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (96544) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2032 TX_UDS=[22 20 32] STATUS=REQUEST_SENT DECODER=typed
+W (97544) obd_client: UDS ECU index=0 transaction error=2
+I (97544) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2032 TX_UDS=[22 20 32] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (97552) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4267 TX_UDS=[22 42 67] STATUS=REQUEST_SENT DECODER=typed
+W (98552) obd_client: UDS ECU index=0 transaction error=2
+I (98552) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4267 TX_UDS=[22 42 67] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (98559) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x417F TX_UDS=[22 41 7F] STATUS=REQUEST_SENT DECODER=typed
+W (99560) obd_client: UDS ECU index=0 transaction error=2
+I (99560) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x417F TX_UDS=[22 41 7F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (99568) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4183 TX_UDS=[22 41 83] STATUS=REQUEST_SENT DECODER=typed
+W (100568) obd_client: UDS ECU index=0 transaction error=2
+I (100568) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4183 TX_UDS=[22 41 83] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (100576) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4185 TX_UDS=[22 41 85] STATUS=REQUEST_SENT DECODER=typed
+I (101086) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (101576) obd_client: UDS ECU index=0 transaction error=2
+I (101576) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4185 TX_UDS=[22 41 85] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (101584) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x177D TX_UDS=[22 17 7D] STATUS=REQUEST_SENT DECODER=typed
+W (102584) obd_client: UDS ECU index=0 transaction error=2
+I (102584) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x177D TX_UDS=[22 17 7D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (102592) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x381D TX_UDS=[22 38 1D] STATUS=REQUEST_SENT DECODER=typed
+W (103592) obd_client: UDS ECU index=0 transaction error=2
+I (103592) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x381D TX_UDS=[22 38 1D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (103600) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1503 TX_UDS=[22 15 03] STATUS=REQUEST_SENT DECODER=typed
+W (104600) obd_client: UDS ECU index=0 transaction error=2
+I (104600) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1503 TX_UDS=[22 15 03] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (104608) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4F70 TX_UDS=[22 4F 70] STATUS=REQUEST_SENT DECODER=typed
+W (105608) obd_client: UDS ECU index=0 transaction error=2
+I (105608) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4F70 TX_UDS=[22 4F 70] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (105616) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x25CF TX_UDS=[22 25 CF] STATUS=REQUEST_SENT DECODER=typed
+I (106091) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (106616) obd_client: UDS ECU index=0 transaction error=2
+I (106616) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x25CF TX_UDS=[22 25 CF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (106624) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x25D0 TX_UDS=[22 25 D0] STATUS=REQUEST_SENT DECODER=typed
+W (107624) obd_client: UDS ECU index=0 transaction error=2
+I (107624) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x25D0 TX_UDS=[22 25 D0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (107632) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2025 TX_UDS=[22 20 25] STATUS=REQUEST_SENT DECODER=typed
+W (108632) obd_client: UDS ECU index=0 transaction error=2
+I (108632) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2025 TX_UDS=[22 20 25] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (108640) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2932 TX_UDS=[22 29 32] STATUS=REQUEST_SENT DECODER=typed
+W (109640) obd_client: UDS ECU index=0 transaction error=2
+I (109640) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2932 TX_UDS=[22 29 32] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (109648) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1AB8 TX_UDS=[22 1A B8] STATUS=REQUEST_SENT DECODER=typed
+W (110648) obd_client: UDS ECU index=0 transaction error=2
+I (110648) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1AB8 TX_UDS=[22 1A B8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (110656) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11CE TX_UDS=[22 11 CE] STATUS=REQUEST_SENT DECODER=typed
+I (111091) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (111656) obd_client: UDS ECU index=0 transaction error=2
+I (111656) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11CE TX_UDS=[22 11 CE] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (111664) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1109 TX_UDS=[22 11 09] STATUS=REQUEST_SENT DECODER=typed
+W (112664) obd_client: UDS ECU index=0 transaction error=2
+I (112664) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1109 TX_UDS=[22 11 09] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (112672) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D5 TX_UDS=[22 10 D5] STATUS=REQUEST_SENT DECODER=typed
+W (113672) obd_client: UDS ECU index=0 transaction error=2
+I (113672) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D5 TX_UDS=[22 10 D5] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (113680) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF442 TX_UDS=[22 F4 42] STATUS=REQUEST_SENT DECODER=typed
+W (114680) obd_client: UDS ECU index=0 transaction error=2
+I (114680) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF442 TX_UDS=[22 F4 42] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (114688) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C9 TX_UDS=[22 11 C9] STATUS=REQUEST_SENT DECODER=typed
+I (115359) onx_display: Dashboard page 2/8
+W (115690) obd_client: UDS ECU index=0 transaction error=2
+I (115690) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C9 TX_UDS=[22 11 C9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1003
+I (115698) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x111B TX_UDS=[22 11 1B] STATUS=REQUEST_SENT DECODER=typed
+I (115844) onx_display: Dashboard page 3/8
+I (116095) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+I (116303) onx_display: Dashboard page 4/8
+W (116698) obd_client: UDS ECU index=0 transaction error=2
+I (116698) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x111B TX_UDS=[22 11 1B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (116706) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1169 TX_UDS=[22 11 69] STATUS=REQUEST_SENT DECODER=typed
+I (116763) onx_display: Dashboard page 5/8
+I (117271) onx_display: Dashboard page 6/8
+W (117706) obd_client: UDS ECU index=0 transaction error=2
+I (117706) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1169 TX_UDS=[22 11 69] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (117714) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1711 TX_UDS=[22 17 11] STATUS=REQUEST_SENT DECODER=typed
+I (117780) onx_display: Dashboard page 7/8
+I (118413) onx_display: Dashboard page 8/8
+W (118713) obd_client: UDS ECU index=0 transaction error=2
+I (118713) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1711 TX_UDS=[22 17 11] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1000
+I (118721) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF406 TX_UDS=[22 F4 06] STATUS=REQUEST_SENT DECODER=typed
+W (119721) obd_client: UDS ECU index=0 transaction error=2
+I (119721) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF406 TX_UDS=[22 F4 06] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (119729) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF433 TX_UDS=[22 F4 33] STATUS=REQUEST_SENT DECODER=typed
+W (120729) obd_client: UDS ECU index=0 transaction error=2
+I (120729) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF433 TX_UDS=[22 F4 33] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (120737) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11EE TX_UDS=[22 11 EE] STATUS=REQUEST_SENT DECODER=typed
+I (121001) onx_display: Dashboard page 7/8
+I (121096) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+W (121736) obd_client: UDS ECU index=0 transaction error=2
+I (121736) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11EE TX_UDS=[22 11 EE] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1000
+I (121744) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11EF TX_UDS=[22 11 EF] STATUS=REQUEST_SENT DECODER=typed
+I (122534) onx_display: Dashboard page 6/8
+W (122743) obd_client: UDS ECU index=0 transaction error=2
+I (122743) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11EF TX_UDS=[22 11 EF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1000
+I (122751) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11F0 TX_UDS=[22 11 F0] STATUS=REQUEST_SENT DECODER=typed
+W (123751) obd_client: UDS ECU index=0 transaction error=2
+I (123751) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11F0 TX_UDS=[22 11 F0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (123759) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11A3 TX_UDS=[22 11 A3] STATUS=REQUEST_SENT DECODER=typed
+W (124759) obd_client: UDS ECU index=0 transaction error=2
+I (124759) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11A3 TX_UDS=[22 11 A3] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (124767) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11FF TX_UDS=[22 11 FF] STATUS=REQUEST_SENT DECODER=typed
+W (125767) obd_client: UDS ECU index=0 transaction error=2
+I (125767) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11FF TX_UDS=[22 11 FF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (125775) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1200 TX_UDS=[22 12 00] STATUS=REQUEST_SENT DECODER=typed
+I (126100) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+I (126724) onx_display: Dashboard page 5/8
+W (126778) obd_client: UDS ECU index=0 transaction error=2
+I (126778) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1200 TX_UDS=[22 12 00] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (126787) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1201 TX_UDS=[22 12 01] STATUS=REQUEST_SENT DECODER=typed
+W (127788) obd_client: UDS ECU index=0 transaction error=2
+I (127788) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1201 TX_UDS=[22 12 01] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1003
+I (127796) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1202 TX_UDS=[22 12 02] STATUS=REQUEST_SENT DECODER=typed
+I (128583) onx_display: Dashboard page 4/8
+W (128799) obd_client: UDS ECU index=0 transaction error=2
+I (128799) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1202 TX_UDS=[22 12 02] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (128807) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39FF TX_UDS=[22 39 FF] STATUS=REQUEST_SENT DECODER=typed
+W (129807) obd_client: UDS ECU index=0 transaction error=2
+I (129807) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39FF TX_UDS=[22 39 FF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (129815) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1B04 TX_UDS=[22 1B 04] STATUS=REQUEST_SENT DECODER=typed
+I (130144) onx_display: Dashboard page 5/8
+W (130816) obd_client: UDS ECU index=0 transaction error=2
+I (130816) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1B04 TX_UDS=[22 1B 04] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (130824) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2CD8 TX_UDS=[22 2C D8] STATUS=REQUEST_SENT DECODER=typed
+I (131105) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=201 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=9
+I (131355) onx_display: Dashboard page 4/8
+W (131827) obd_client: UDS ECU index=0 transaction error=2
+I (131827) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2CD8 TX_UDS=[22 2C D8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (131835) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11B9 TX_UDS=[22 11 B9] STATUS=REQUEST_SENT DECODER=typed
+W (132835) obd_client: UDS ECU index=0 transaction error=2
+I (132835) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11B9 TX_UDS=[22 11 B9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (132843) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1504 TX_UDS=[22 15 04] STATUS=REQUEST_SENT DECODER=typed
+W (133843) obd_client: UDS ECU index=0 transaction error=2
+I (133843) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1504 TX_UDS=[22 15 04] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (133851) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x58D1 TX_UDS=[22 58 D1] STATUS=REQUEST_SENT DECODER=typed
+I (134517) onx_display: Dashboard page 3/8
+W (134853) obd_client: UDS ECU index=0 transaction error=2
+I (134853) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x58D1 TX_UDS=[22 58 D1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1003
+I (134861) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4FBE TX_UDS=[22 4F BE] STATUS=REQUEST_SENT DECODER=typed
+W (135861) obd_client: UDS ECU index=0 transaction error=2
+I (135861) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4FBE TX_UDS=[22 4F BE] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (135869) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2004 TX_UDS=[22 20 04] STATUS=REQUEST_SENT DECODER=typed
+W (135891) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=10 (latch observations, not exact lost-frame counts)
+W (135899) obd_client: UDS ECU index=0 transaction error=1
+I (135900) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2004 TX_UDS=[22 20 04] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=32
+W (135912) obd_client: UDS ECU index=0 transaction error=1
+W (135917) obd_client: UDS ECU index=0 transaction error=1
+W (135922) obd_client: UDS ECU index=0 transaction error=1
+I (135929) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2046 TX_UDS=[22 20 46] STATUS=REQUEST_SENT DECODER=typed
+I (136109) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=1.19 fps total=207 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=11
+W (136929) obd_client: UDS ECU index=0 transaction error=2
+I (136929) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2046 TX_UDS=[22 20 46] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (136937) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2048 TX_UDS=[22 20 48] STATUS=REQUEST_SENT DECODER=typed
+W (137937) obd_client: UDS ECU index=0 transaction error=2
+I (137937) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2048 TX_UDS=[22 20 48] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (137945) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2049 TX_UDS=[22 20 49] STATUS=REQUEST_SENT DECODER=typed
+W (138945) obd_client: UDS ECU index=0 transaction error=2
+I (138945) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2049 TX_UDS=[22 20 49] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (138953) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x204A TX_UDS=[22 20 4A] STATUS=REQUEST_SENT DECODER=typed
+W (139953) obd_client: UDS ECU index=0 transaction error=2
+I (139953) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x204A TX_UDS=[22 20 4A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (139961) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2000 TX_UDS=[22 20 00] STATUS=REQUEST_SENT DECODER=typed
+W (139984) obd_client: UDS ECU index=0 transaction error=1
+I (139984) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2000 TX_UDS=[22 20 00] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=24
+W (139991) obd_client: UDS ECU index=0 transaction error=1
+W (139996) obd_client: UDS ECU index=0 transaction error=1
+W (140001) obd_client: UDS ECU index=0 transaction error=1
+W (140006) obd_client: UDS ECU index=0 transaction error=1
+I (140013) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x207B TX_UDS=[22 20 7B] STATUS=REQUEST_SENT DECODER=typed
+W (140033) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=12 (latch observations, not exact lost-frame counts)
+W (141016) obd_client: UDS ECU index=0 transaction error=2
+I (141016) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x207B TX_UDS=[22 20 7B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1004
+I (141024) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x21C1 TX_UDS=[22 21 C1] STATUS=REQUEST_SENT DECODER=typed
+I (141114) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=1.39 fps total=214 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=12
+W (142024) obd_client: UDS ECU index=0 transaction error=2
+I (142024) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x21C1 TX_UDS=[22 21 C1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (142032) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2100 TX_UDS=[22 21 00] STATUS=REQUEST_SENT DECODER=typed
+W (143032) obd_client: UDS ECU index=0 transaction error=2
+I (143032) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2100 TX_UDS=[22 21 00] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (143040) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2101 TX_UDS=[22 21 01] STATUS=REQUEST_SENT DECODER=typed
+W (144040) obd_client: UDS ECU index=0 transaction error=2
+I (144040) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2101 TX_UDS=[22 21 01] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (144048) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20BB TX_UDS=[22 20 BB] STATUS=REQUEST_SENT DECODER=typed
+W (145048) obd_client: UDS ECU index=0 transaction error=2
+I (145048) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20BB TX_UDS=[22 20 BB] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (145056) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x293B TX_UDS=[22 29 3B] STATUS=REQUEST_SENT DECODER=typed
+W (146056) obd_client: UDS ECU index=0 transaction error=2
+I (146056) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x293B TX_UDS=[22 29 3B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (146064) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1010 TX_UDS=[22 10 10] STATUS=REQUEST_SENT DECODER=typed
+I (146114) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=214 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=12
+W (147064) obd_client: UDS ECU index=0 transaction error=2
+I (147064) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1010 TX_UDS=[22 10 10] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (147072) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2002 TX_UDS=[22 20 02] STATUS=REQUEST_SENT DECODER=typed
+W (147108) obd_client: UDS ECU index=0 transaction error=1
+I (147108) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2002 TX_UDS=[22 20 02] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=37
+W (147115) obd_client: UDS ECU index=0 transaction error=1
+W (147120) obd_client: UDS ECU index=0 transaction error=1
+W (147126) obd_client: UDS ECU index=0 transaction error=1
+I (147132) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x437C TX_UDS=[22 43 7C] STATUS=REQUEST_SENT DECODER=typed
+W (147147) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=13 (latch observations, not exact lost-frame counts)
+W (148135) obd_client: UDS ECU index=0 transaction error=2
+I (148135) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x437C TX_UDS=[22 43 7C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1005
+I (148143) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1175 TX_UDS=[22 11 75] STATUS=REQUEST_SENT DECODER=typed
+W (149143) obd_client: UDS ECU index=0 transaction error=2
+I (149143) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1175 TX_UDS=[22 11 75] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (149151) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4E4A TX_UDS=[22 4E 4A] STATUS=REQUEST_SENT DECODER=typed
+W (150151) obd_client: UDS ECU index=0 transaction error=2
+I (150151) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4E4A TX_UDS=[22 4E 4A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (150159) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x147D TX_UDS=[22 14 7D] STATUS=REQUEST_SENT DECODER=typed
+I (151119) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=2.39 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (151159) obd_client: UDS ECU index=0 transaction error=2
+I (151159) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x147D TX_UDS=[22 14 7D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (151167) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x147F TX_UDS=[22 14 7F] STATUS=REQUEST_SENT DECODER=typed
+W (152167) obd_client: UDS ECU index=0 transaction error=2
+I (152167) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x147F TX_UDS=[22 14 7F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (152175) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2929 TX_UDS=[22 29 29] STATUS=REQUEST_SENT DECODER=typed
+W (153175) obd_client: UDS ECU index=0 transaction error=2
+I (153175) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2929 TX_UDS=[22 29 29] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (153183) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x209C TX_UDS=[22 20 9C] STATUS=REQUEST_SENT DECODER=typed
+W (154183) obd_client: UDS ECU index=0 transaction error=2
+I (154183) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x209C TX_UDS=[22 20 9C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (154191) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x108F TX_UDS=[22 10 8F] STATUS=REQUEST_SENT DECODER=typed
+W (155191) obd_client: UDS ECU index=0 transaction error=2
+I (155191) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x108F TX_UDS=[22 10 8F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (155199) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x203F TX_UDS=[22 20 3F] STATUS=REQUEST_SENT DECODER=typed
+I (156119) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (156199) obd_client: UDS ECU index=0 transaction error=2
+I (156199) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x203F TX_UDS=[22 20 3F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (156207) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20A0 TX_UDS=[22 20 A0] STATUS=REQUEST_SENT DECODER=typed
+W (157207) obd_client: UDS ECU index=0 transaction error=2
+I (157207) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20A0 TX_UDS=[22 20 A0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (157215) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2122 TX_UDS=[22 21 22] STATUS=REQUEST_SENT DECODER=typed
+W (158215) obd_client: UDS ECU index=0 transaction error=2
+I (158215) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2122 TX_UDS=[22 21 22] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (158223) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121C TX_UDS=[22 12 1C] STATUS=REQUEST_SENT DECODER=typed
+W (159223) obd_client: UDS ECU index=0 transaction error=2
+I (159223) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121C TX_UDS=[22 12 1C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (159231) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11B8 TX_UDS=[22 11 B8] STATUS=REQUEST_SENT DECODER=typed
+W (160231) obd_client: UDS ECU index=0 transaction error=2
+I (160231) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11B8 TX_UDS=[22 11 B8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (160239) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1029 TX_UDS=[22 10 29] STATUS=REQUEST_SENT DECODER=typed
+I (161124) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (161239) obd_client: UDS ECU index=0 transaction error=2
+I (161239) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1029 TX_UDS=[22 10 29] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (161247) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1059 TX_UDS=[22 10 59] STATUS=REQUEST_SENT DECODER=typed
+W (162247) obd_client: UDS ECU index=0 transaction error=2
+I (162247) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1059 TX_UDS=[22 10 59] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (162255) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10CA TX_UDS=[22 10 CA] STATUS=REQUEST_SENT DECODER=typed
+W (163255) obd_client: UDS ECU index=0 transaction error=2
+I (163255) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10CA TX_UDS=[22 10 CA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (163263) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x12B0 TX_UDS=[22 12 B0] STATUS=REQUEST_SENT DECODER=typed
+W (164263) obd_client: UDS ECU index=0 transaction error=2
+I (164263) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x12B0 TX_UDS=[22 12 B0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (164271) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x12C8 TX_UDS=[22 12 C8] STATUS=REQUEST_SENT DECODER=typed
+W (165271) obd_client: UDS ECU index=0 transaction error=2
+I (165271) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x12C8 TX_UDS=[22 12 C8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (165279) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x12C7 TX_UDS=[22 12 C7] STATUS=REQUEST_SENT DECODER=typed
+I (166129) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (166279) obd_client: UDS ECU index=0 transaction error=2
+I (166279) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x12C7 TX_UDS=[22 12 C7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (166287) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14D1 TX_UDS=[22 14 D1] STATUS=REQUEST_SENT DECODER=typed
+W (167287) obd_client: UDS ECU index=0 transaction error=2
+I (167287) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14D1 TX_UDS=[22 14 D1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (167295) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121A TX_UDS=[22 12 1A] STATUS=REQUEST_SENT DECODER=typed
+W (168295) obd_client: UDS ECU index=0 transaction error=2
+I (168295) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121A TX_UDS=[22 12 1A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (168303) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121D TX_UDS=[22 12 1D] STATUS=REQUEST_SENT DECODER=typed
+W (169303) obd_client: UDS ECU index=0 transaction error=2
+I (169303) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121D TX_UDS=[22 12 1D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (169311) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1631 TX_UDS=[22 16 31] STATUS=REQUEST_SENT DECODER=typed
+W (170311) obd_client: UDS ECU index=0 transaction error=2
+I (170311) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1631 TX_UDS=[22 16 31] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (170319) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121B TX_UDS=[22 12 1B] STATUS=REQUEST_SENT DECODER=typed
+I (171129) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (171319) obd_client: UDS ECU index=0 transaction error=2
+I (171319) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x121B TX_UDS=[22 12 1B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (171327) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1131 TX_UDS=[22 11 31] STATUS=REQUEST_SENT DECODER=typed
+W (172327) obd_client: UDS ECU index=0 transaction error=2
+I (172327) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1131 TX_UDS=[22 11 31] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (172335) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x081A TX_UDS=[22 08 1A] STATUS=REQUEST_SENT DECODER=typed
+W (173335) obd_client: UDS ECU index=0 transaction error=2
+I (173335) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x081A TX_UDS=[22 08 1A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (173343) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x081B TX_UDS=[22 08 1B] STATUS=REQUEST_SENT DECODER=typed
+W (174343) obd_client: UDS ECU index=0 transaction error=2
+I (174343) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x081B TX_UDS=[22 08 1B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (174351) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x205D TX_UDS=[22 20 5D] STATUS=REQUEST_SENT DECODER=typed
+W (175351) obd_client: UDS ECU index=0 transaction error=2
+I (175351) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x205D TX_UDS=[22 20 5D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (175359) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20C0 TX_UDS=[22 20 C0] STATUS=REQUEST_SENT DECODER=typed
+I (176129) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (176359) obd_client: UDS ECU index=0 transaction error=2
+I (176359) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20C0 TX_UDS=[22 20 C0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (176367) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1221 TX_UDS=[22 12 21] STATUS=REQUEST_SENT DECODER=typed
+W (177367) obd_client: UDS ECU index=0 transaction error=2
+I (177367) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1221 TX_UDS=[22 12 21] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (177375) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2097 TX_UDS=[22 20 97] STATUS=REQUEST_SENT DECODER=typed
+W (178375) obd_client: UDS ECU index=0 transaction error=2
+I (178375) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2097 TX_UDS=[22 20 97] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (178383) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1139 TX_UDS=[22 11 39] STATUS=REQUEST_SENT DECODER=typed
+W (179383) obd_client: UDS ECU index=0 transaction error=2
+I (179383) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1139 TX_UDS=[22 11 39] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (179391) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4268 TX_UDS=[22 42 68] STATUS=REQUEST_SENT DECODER=typed
+W (180391) obd_client: UDS ECU index=0 transaction error=2
+I (180391) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4268 TX_UDS=[22 42 68] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (180399) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF41F TX_UDS=[22 F4 1F] STATUS=REQUEST_SENT DECODER=typed
+I (181134) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (181399) obd_client: UDS ECU index=0 transaction error=2
+I (181399) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF41F TX_UDS=[22 F4 1F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (181407) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF446 TX_UDS=[22 F4 46] STATUS=REQUEST_SENT DECODER=typed
+W (182407) obd_client: UDS ECU index=0 transaction error=2
+I (182407) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xF446 TX_UDS=[22 F4 46] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (182415) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x15D4 TX_UDS=[22 15 D4] STATUS=REQUEST_SENT DECODER=typed
+W (183415) obd_client: UDS ECU index=0 transaction error=2
+I (183415) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x15D4 TX_UDS=[22 15 D4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (183423) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11AB TX_UDS=[22 11 AB] STATUS=REQUEST_SENT DECODER=typed
+W (184423) obd_client: UDS ECU index=0 transaction error=2
+I (184423) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11AB TX_UDS=[22 11 AB] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (184431) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x113A TX_UDS=[22 11 3A] STATUS=REQUEST_SENT DECODER=typed
+W (185431) obd_client: UDS ECU index=0 transaction error=2
+I (185431) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x113A TX_UDS=[22 11 3A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (185439) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x148D TX_UDS=[22 14 8D] STATUS=REQUEST_SENT DECODER=typed
+I (186139) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (186440) obd_client: UDS ECU index=0 transaction error=2
+I (186440) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x148D TX_UDS=[22 14 8D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (186448) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x148E TX_UDS=[22 14 8E] STATUS=REQUEST_SENT DECODER=typed
+W (187448) obd_client: UDS ECU index=0 transaction error=2
+I (187448) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x148E TX_UDS=[22 14 8E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (187456) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x5847 TX_UDS=[22 58 47] STATUS=REQUEST_SENT DECODER=typed
+W (188456) obd_client: UDS ECU index=0 transaction error=2
+I (188456) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x5847 TX_UDS=[22 58 47] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (188464) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x5849 TX_UDS=[22 58 49] STATUS=REQUEST_SENT DECODER=typed
+W (189464) obd_client: UDS ECU index=0 transaction error=2
+I (189464) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x5849 TX_UDS=[22 58 49] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (189472) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x584B TX_UDS=[22 58 4B] STATUS=REQUEST_SENT DECODER=typed
+W (190472) obd_client: UDS ECU index=0 transaction error=2
+I (190472) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x584B TX_UDS=[22 58 4B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (190480) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2949 TX_UDS=[22 29 49] STATUS=REQUEST_SENT DECODER=typed
+I (191140) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (191480) obd_client: UDS ECU index=0 transaction error=2
+I (191480) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2949 TX_UDS=[22 29 49] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (191488) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x16EE TX_UDS=[22 16 EE] STATUS=REQUEST_SENT DECODER=typed
+W (192488) obd_client: UDS ECU index=0 transaction error=2
+I (192488) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x16EE TX_UDS=[22 16 EE] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (192496) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1219 TX_UDS=[22 12 19] STATUS=REQUEST_SENT DECODER=typed
+W (193496) obd_client: UDS ECU index=0 transaction error=2
+I (193496) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1219 TX_UDS=[22 12 19] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (193504) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1118 TX_UDS=[22 11 18] STATUS=REQUEST_SENT DECODER=typed
+W (194504) obd_client: UDS ECU index=0 transaction error=2
+I (194504) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1118 TX_UDS=[22 11 18] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (194512) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1057 TX_UDS=[22 10 57] STATUS=REQUEST_SENT DECODER=typed
+W (195512) obd_client: UDS ECU index=0 transaction error=2
+I (195512) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1057 TX_UDS=[22 10 57] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (195520) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1181 TX_UDS=[22 11 81] STATUS=REQUEST_SENT DECODER=typed
+I (196140) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (196520) obd_client: UDS ECU index=0 transaction error=2
+I (196520) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1181 TX_UDS=[22 11 81] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (196528) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11CC TX_UDS=[22 11 CC] STATUS=REQUEST_SENT DECODER=typed
+W (197528) obd_client: UDS ECU index=0 transaction error=2
+I (197528) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11CC TX_UDS=[22 11 CC] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (197536) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20A1 TX_UDS=[22 20 A1] STATUS=REQUEST_SENT DECODER=typed
+W (198536) obd_client: UDS ECU index=0 transaction error=2
+I (198536) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x20A1 TX_UDS=[22 20 A1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (198544) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2029 TX_UDS=[22 20 29] STATUS=REQUEST_SENT DECODER=typed
+W (199544) obd_client: UDS ECU index=0 transaction error=2
+I (199544) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2029 TX_UDS=[22 20 29] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (199552) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1108 TX_UDS=[22 11 08] STATUS=REQUEST_SENT DECODER=typed
+W (200552) obd_client: UDS ECU index=0 transaction error=2
+I (200552) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1108 TX_UDS=[22 11 08] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (200560) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11D4 TX_UDS=[22 11 D4] STATUS=REQUEST_SENT DECODER=typed
+I (201140) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (201560) obd_client: UDS ECU index=0 transaction error=2
+I (201560) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11D4 TX_UDS=[22 11 D4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (201568) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3EA9 TX_UDS=[22 3E A9] STATUS=REQUEST_SENT DECODER=typed
+W (202568) obd_client: UDS ECU index=0 transaction error=2
+I (202568) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3EA9 TX_UDS=[22 3E A9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (202576) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3D01 TX_UDS=[22 3D 01] STATUS=REQUEST_SENT DECODER=typed
+W (203576) obd_client: UDS ECU index=0 transaction error=2
+I (203576) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3D01 TX_UDS=[22 3D 01] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (203584) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3D77 TX_UDS=[22 3D 77] STATUS=REQUEST_SENT DECODER=typed
+W (204584) obd_client: UDS ECU index=0 transaction error=2
+I (204584) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3D77 TX_UDS=[22 3D 77] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (204592) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A3 TX_UDS=[22 39 A3] STATUS=REQUEST_SENT DECODER=typed
+W (205592) obd_client: UDS ECU index=0 transaction error=2
+I (205592) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A3 TX_UDS=[22 39 A3] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (205600) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3EAC TX_UDS=[22 3E AC] STATUS=REQUEST_SENT DECODER=typed
+I (206145) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (206601) obd_client: UDS ECU index=0 transaction error=2
+I (206601) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x3EAC TX_UDS=[22 3E AC] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (206609) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x16EC TX_UDS=[22 16 EC] STATUS=REQUEST_SENT DECODER=typed
+W (207609) obd_client: UDS ECU index=0 transaction error=2
+I (207609) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x16EC TX_UDS=[22 16 EC] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (207617) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x16ED TX_UDS=[22 16 ED] STATUS=REQUEST_SENT DECODER=typed
+W (208617) obd_client: UDS ECU index=0 transaction error=2
+I (208617) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x16ED TX_UDS=[22 16 ED] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (208625) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x29C7 TX_UDS=[22 29 C7] STATUS=REQUEST_SENT DECODER=typed
+W (209625) obd_client: UDS ECU index=0 transaction error=2
+I (209625) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x29C7 TX_UDS=[22 29 C7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (209633) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x111E TX_UDS=[22 11 1E] STATUS=REQUEST_SENT DECODER=typed
+W (210633) obd_client: UDS ECU index=0 transaction error=2
+I (210633) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x111E TX_UDS=[22 11 1E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (210641) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2BC0 TX_UDS=[22 2B C0] STATUS=REQUEST_SENT DECODER=typed
+I (211146) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (211641) obd_client: UDS ECU index=0 transaction error=2
+I (211641) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2BC0 TX_UDS=[22 2B C0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (211649) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13F4 TX_UDS=[22 13 F4] STATUS=REQUEST_SENT DECODER=typed
+W (212649) obd_client: UDS ECU index=0 transaction error=2
+I (212649) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13F4 TX_UDS=[22 13 F4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (212657) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13F6 TX_UDS=[22 13 F6] STATUS=REQUEST_SENT DECODER=typed
+W (213657) obd_client: UDS ECU index=0 transaction error=2
+I (213657) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13F6 TX_UDS=[22 13 F6] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (213665) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13F9 TX_UDS=[22 13 F9] STATUS=REQUEST_SENT DECODER=typed
+W (214665) obd_client: UDS ECU index=0 transaction error=2
+I (214665) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x13F9 TX_UDS=[22 13 F9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (214673) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D0 TX_UDS=[22 10 D0] STATUS=REQUEST_SENT DECODER=typed
+W (215673) obd_client: UDS ECU index=0 transaction error=2
+I (215673) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D0 TX_UDS=[22 10 D0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (215681) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D6 TX_UDS=[22 10 D6] STATUS=REQUEST_SENT DECODER=typed
+I (216146) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (216681) obd_client: UDS ECU index=0 transaction error=2
+I (216681) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D6 TX_UDS=[22 10 D6] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (216689) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DC TX_UDS=[22 10 DC] STATUS=REQUEST_SENT DECODER=typed
+W (217689) obd_client: UDS ECU index=0 transaction error=2
+I (217689) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DC TX_UDS=[22 10 DC] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (217697) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D9 TX_UDS=[22 10 D9] STATUS=REQUEST_SENT DECODER=typed
+W (218697) obd_client: UDS ECU index=0 transaction error=2
+I (218697) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D9 TX_UDS=[22 10 D9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (218705) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DF TX_UDS=[22 10 DF] STATUS=REQUEST_SENT DECODER=typed
+W (219705) obd_client: UDS ECU index=0 transaction error=2
+I (219705) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DF TX_UDS=[22 10 DF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (219713) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D1 TX_UDS=[22 10 D1] STATUS=REQUEST_SENT DECODER=typed
+W (220713) obd_client: UDS ECU index=0 transaction error=2
+I (220713) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D1 TX_UDS=[22 10 D1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (220721) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D2 TX_UDS=[22 10 D2] STATUS=REQUEST_SENT DECODER=typed
+I (221146) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (221721) obd_client: UDS ECU index=0 transaction error=2
+I (221721) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D2 TX_UDS=[22 10 D2] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (221729) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DD TX_UDS=[22 10 DD] STATUS=REQUEST_SENT DECODER=typed
+W (222729) obd_client: UDS ECU index=0 transaction error=2
+I (222729) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DD TX_UDS=[22 10 DD] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (222737) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D7 TX_UDS=[22 10 D7] STATUS=REQUEST_SENT DECODER=typed
+W (223737) obd_client: UDS ECU index=0 transaction error=2
+I (223737) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D7 TX_UDS=[22 10 D7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (223745) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D8 TX_UDS=[22 10 D8] STATUS=REQUEST_SENT DECODER=typed
+W (224745) obd_client: UDS ECU index=0 transaction error=2
+I (224745) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D8 TX_UDS=[22 10 D8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (224753) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D4 TX_UDS=[22 10 D4] STATUS=REQUEST_SENT DECODER=typed
+W (225753) obd_client: UDS ECU index=0 transaction error=2
+I (225753) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10D4 TX_UDS=[22 10 D4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (225761) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DA TX_UDS=[22 10 DA] STATUS=REQUEST_SENT DECODER=typed
+I (226151) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (226761) obd_client: UDS ECU index=0 transaction error=2
+I (226761) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DA TX_UDS=[22 10 DA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (226769) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10FF TX_UDS=[22 10 FF] STATUS=REQUEST_SENT DECODER=typed
+W (227769) obd_client: UDS ECU index=0 transaction error=2
+I (227769) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10FF TX_UDS=[22 10 FF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (227777) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1105 TX_UDS=[22 11 05] STATUS=REQUEST_SENT DECODER=typed
+W (228777) obd_client: UDS ECU index=0 transaction error=2
+I (228777) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1105 TX_UDS=[22 11 05] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (228785) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1100 TX_UDS=[22 11 00] STATUS=REQUEST_SENT DECODER=typed
+W (229785) obd_client: UDS ECU index=0 transaction error=2
+I (229785) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1100 TX_UDS=[22 11 00] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (229793) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1104 TX_UDS=[22 11 04] STATUS=REQUEST_SENT DECODER=typed
+W (230793) obd_client: UDS ECU index=0 transaction error=2
+I (230793) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1104 TX_UDS=[22 11 04] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (230801) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1106 TX_UDS=[22 11 06] STATUS=REQUEST_SENT DECODER=typed
+I (231156) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (231801) obd_client: UDS ECU index=0 transaction error=2
+I (231801) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1106 TX_UDS=[22 11 06] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (231809) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1107 TX_UDS=[22 11 07] STATUS=REQUEST_SENT DECODER=typed
+W (232809) obd_client: UDS ECU index=0 transaction error=2
+I (232809) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1107 TX_UDS=[22 11 07] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (232817) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14CF TX_UDS=[22 14 CF] STATUS=REQUEST_SENT DECODER=typed
+W (233817) obd_client: UDS ECU index=0 transaction error=2
+I (233817) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14CF TX_UDS=[22 14 CF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (233825) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14CC TX_UDS=[22 14 CC] STATUS=REQUEST_SENT DECODER=typed
+W (234825) obd_client: UDS ECU index=0 transaction error=2
+I (234825) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14CC TX_UDS=[22 14 CC] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (234833) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11DA TX_UDS=[22 11 DA] STATUS=REQUEST_SENT DECODER=typed
+W (235833) obd_client: UDS ECU index=0 transaction error=2
+I (235833) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11DA TX_UDS=[22 11 DA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (235841) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1800 TX_UDS=[22 18 00] STATUS=REQUEST_SENT DECODER=typed
+I (236156) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (236841) obd_client: UDS ECU index=0 transaction error=2
+I (236841) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1800 TX_UDS=[22 18 00] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (236849) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1314 TX_UDS=[22 13 14] STATUS=REQUEST_SENT DECODER=typed
+W (237849) obd_client: UDS ECU index=0 transaction error=2
+I (237849) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1314 TX_UDS=[22 13 14] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (237857) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x163B TX_UDS=[22 16 3B] STATUS=REQUEST_SENT DECODER=typed
+W (238857) obd_client: UDS ECU index=0 transaction error=2
+I (238857) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x163B TX_UDS=[22 16 3B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (238865) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x167D TX_UDS=[22 16 7D] STATUS=REQUEST_SENT DECODER=typed
+W (239865) obd_client: UDS ECU index=0 transaction error=2
+I (239865) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x167D TX_UDS=[22 16 7D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (239873) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4649 TX_UDS=[22 46 49] STATUS=REQUEST_SENT DECODER=typed
+W (240873) obd_client: UDS ECU index=0 transaction error=2
+I (240873) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4649 TX_UDS=[22 46 49] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (240881) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DB TX_UDS=[22 10 DB] STATUS=REQUEST_SENT DECODER=typed
+I (241156) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (241881) obd_client: UDS ECU index=0 transaction error=2
+I (241881) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10DB TX_UDS=[22 10 DB] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (241889) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E1 TX_UDS=[22 10 E1] STATUS=REQUEST_SENT DECODER=typed
+W (242889) obd_client: UDS ECU index=0 transaction error=2
+I (242889) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E1 TX_UDS=[22 10 E1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (242897) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BE TX_UDS=[22 11 BE] STATUS=REQUEST_SENT DECODER=typed
+W (243897) obd_client: UDS ECU index=0 transaction error=2
+I (243897) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BE TX_UDS=[22 11 BE] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (243905) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1509 TX_UDS=[22 15 09] STATUS=REQUEST_SENT DECODER=typed
+W (244905) obd_client: UDS ECU index=0 transaction error=2
+I (244905) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1509 TX_UDS=[22 15 09] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (244913) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x181A TX_UDS=[22 18 1A] STATUS=REQUEST_SENT DECODER=typed
+W (245913) obd_client: UDS ECU index=0 transaction error=2
+I (245913) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x181A TX_UDS=[22 18 1A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (245921) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11E0 TX_UDS=[22 11 E0] STATUS=REQUEST_SENT DECODER=typed
+I (246161) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (246921) obd_client: UDS ECU index=0 transaction error=2
+I (246921) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11E0 TX_UDS=[22 11 E0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (246929) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x29D4 TX_UDS=[22 29 D4] STATUS=REQUEST_SENT DECODER=typed
+W (247929) obd_client: UDS ECU index=0 transaction error=2
+I (247929) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x29D4 TX_UDS=[22 29 D4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (247937) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4380 TX_UDS=[22 43 80] STATUS=REQUEST_SENT DECODER=typed
+W (248937) obd_client: UDS ECU index=0 transaction error=2
+I (248937) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4380 TX_UDS=[22 43 80] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (248945) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C4 TX_UDS=[22 11 C4] STATUS=REQUEST_SENT DECODER=typed
+W (249945) obd_client: UDS ECU index=0 transaction error=2
+I (249945) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C4 TX_UDS=[22 11 C4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (249953) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C5 TX_UDS=[22 11 C5] STATUS=REQUEST_SENT DECODER=typed
+W (250953) obd_client: UDS ECU index=0 transaction error=2
+I (250953) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C5 TX_UDS=[22 11 C5] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (250961) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E0 TX_UDS=[22 10 E0] STATUS=REQUEST_SENT DECODER=typed
+I (251166) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (251962) obd_client: UDS ECU index=0 transaction error=2
+I (251962) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10E0 TX_UDS=[22 10 E0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (251970) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BA TX_UDS=[22 11 BA] STATUS=REQUEST_SENT DECODER=typed
+W (252970) obd_client: UDS ECU index=0 transaction error=2
+I (252970) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BA TX_UDS=[22 11 BA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (252978) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xFE47 TX_UDS=[22 FE 47] STATUS=REQUEST_SENT DECODER=typed
+W (253978) obd_client: UDS ECU index=0 transaction error=2
+I (253978) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0xFE47 TX_UDS=[22 FE 47] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (253986) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x202A TX_UDS=[22 20 2A] STATUS=REQUEST_SENT DECODER=typed
+W (254986) obd_client: UDS ECU index=0 transaction error=2
+I (254986) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x202A TX_UDS=[22 20 2A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (254994) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1798 TX_UDS=[22 17 98] STATUS=REQUEST_SENT DECODER=typed
+W (255994) obd_client: UDS ECU index=0 transaction error=2
+I (255994) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1798 TX_UDS=[22 17 98] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (256002) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x445A TX_UDS=[22 44 5A] STATUS=REQUEST_SENT DECODER=typed
+I (256167) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (257002) obd_client: UDS ECU index=0 transaction error=2
+I (257002) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x445A TX_UDS=[22 44 5A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (257010) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1B11 TX_UDS=[22 1B 11] STATUS=REQUEST_SENT DECODER=typed
+W (258010) obd_client: UDS ECU index=0 transaction error=2
+I (258010) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1B11 TX_UDS=[22 1B 11] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (258018) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2065 TX_UDS=[22 20 65] STATUS=REQUEST_SENT DECODER=typed
+W (259018) obd_client: UDS ECU index=0 transaction error=2
+I (259018) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x2065 TX_UDS=[22 20 65] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (259026) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1B0E TX_UDS=[22 1B 0E] STATUS=REQUEST_SENT DECODER=typed
+W (260026) obd_client: UDS ECU index=0 transaction error=2
+I (260026) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1B0E TX_UDS=[22 1B 0E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (260034) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x432B TX_UDS=[22 43 2B] STATUS=REQUEST_SENT DECODER=typed
+W (261034) obd_client: UDS ECU index=0 transaction error=2
+I (261034) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x432B TX_UDS=[22 43 2B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (261042) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x293E TX_UDS=[22 29 3E] STATUS=REQUEST_SENT DECODER=typed
+I (261167) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (262042) obd_client: UDS ECU index=0 transaction error=2
+I (262042) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x293E TX_UDS=[22 29 3E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (262050) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x293F TX_UDS=[22 29 3F] STATUS=REQUEST_SENT DECODER=typed
+W (263050) obd_client: UDS ECU index=0 transaction error=2
+I (263050) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x293F TX_UDS=[22 29 3F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (263058) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11D0 TX_UDS=[22 11 D0] STATUS=REQUEST_SENT DECODER=typed
+W (264058) obd_client: UDS ECU index=0 transaction error=2
+I (264058) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11D0 TX_UDS=[22 11 D0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (264066) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1164 TX_UDS=[22 11 64] STATUS=REQUEST_SENT DECODER=typed
+W (265066) obd_client: UDS ECU index=0 transaction error=2
+I (265066) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1164 TX_UDS=[22 11 64] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (265074) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4367 TX_UDS=[22 43 67] STATUS=REQUEST_SENT DECODER=typed
+W (266074) obd_client: UDS ECU index=0 transaction error=2
+I (266074) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x4367 TX_UDS=[22 43 67] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (266082) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A4 TX_UDS=[22 39 A4] STATUS=REQUEST_SENT DECODER=typed
+I (266167) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (267082) obd_client: UDS ECU index=0 transaction error=2
+I (267082) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A4 TX_UDS=[22 39 A4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (267090) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x104B TX_UDS=[22 10 4B] STATUS=REQUEST_SENT DECODER=typed
+W (268090) obd_client: UDS ECU index=0 transaction error=2
+I (268090) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x104B TX_UDS=[22 10 4B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (268098) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A2 TX_UDS=[22 39 A2] STATUS=REQUEST_SENT DECODER=typed
+W (269098) obd_client: UDS ECU index=0 transaction error=2
+I (269098) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A2 TX_UDS=[22 39 A2] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (269106) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A5 TX_UDS=[22 39 A5] STATUS=REQUEST_SENT DECODER=typed
+W (270106) obd_client: UDS ECU index=0 transaction error=2
+I (270106) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x39A5 TX_UDS=[22 39 A5] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (270114) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1356 TX_UDS=[22 13 56] STATUS=REQUEST_SENT DECODER=typed
+W (271114) obd_client: UDS ECU index=0 transaction error=2
+I (271114) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1356 TX_UDS=[22 13 56] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (271122) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1002 TX_UDS=[22 10 02] STATUS=REQUEST_SENT DECODER=typed
+I (271172) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=226 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=13
+W (272122) obd_client: UDS ECU index=0 transaction error=2
+I (272122) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1002 TX_UDS=[22 10 02] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (272130) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200A TX_UDS=[22 20 0A] STATUS=REQUEST_SENT DECODER=typed
+W (272160) obd_client: UDS ECU index=0 transaction error=1
+I (272160) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200A TX_UDS=[22 20 0A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=31
+W (272167) obd_client: UDS ECU index=0 transaction error=1
+W (272172) obd_client: UDS ECU index=0 transaction error=1
+W (272177) obd_client: UDS ECU index=0 transaction error=1
+W (272183) obd_client: UDS ECU index=0 transaction error=1
+W (272188) obd_client: UDS ECU index=0 transaction error=1
+W (272193) obd_client: UDS ECU index=0 transaction error=1
+W (272198) obd_client: UDS ECU index=0 transaction error=1
+W (272203) obd_client: UDS ECU index=0 transaction error=1
+W (272209) obd_client: UDS ECU index=0 transaction error=1
+W (272214) obd_client: UDS ECU index=0 transaction error=1
+I (272220) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200B TX_UDS=[22 20 0B] STATUS=REQUEST_SENT DECODER=typed
+W (272230) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=14 (latch observations, not exact lost-frame counts)
+W (272256) obd_client: UDS ECU index=0 transaction error=1
+I (272256) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200B TX_UDS=[22 20 0B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=37
+W (272263) obd_client: UDS ECU index=0 transaction error=1
+W (272268) obd_client: UDS ECU index=0 transaction error=1
+W (272273) obd_client: UDS ECU index=0 transaction error=1
+W (272279) obd_client: UDS ECU index=0 transaction error=1
+W (272284) obd_client: UDS ECU index=0 transaction error=1
+I (272290) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200C TX_UDS=[22 20 0C] STATUS=REQUEST_SENT DECODER=typed
+W (272320) obd_client: UDS ECU index=0 transaction error=1
+I (272320) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200C TX_UDS=[22 20 0C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=31
+W (272327) obd_client: UDS ECU index=0 transaction error=1
+W (272332) obd_client: UDS ECU index=0 transaction error=1
+W (272337) obd_client: UDS ECU index=0 transaction error=1
+W (272343) obd_client: UDS ECU index=0 transaction error=1
+I (272349) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200D TX_UDS=[22 20 0D] STATUS=REQUEST_SENT DECODER=typed
+W (272372) obd_client: UDS ECU index=0 transaction error=1
+I (272372) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x200D TX_UDS=[22 20 0D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=24
+W (272379) obd_client: UDS ECU index=0 transaction error=1
+W (272384) obd_client: UDS ECU index=0 transaction error=1
+W (272389) obd_client: UDS ECU index=0 transaction error=1
+W (272394) obd_client: UDS ECU index=0 transaction error=1
+W (272400) obd_client: UDS ECU index=0 transaction error=1
+W (272405) obd_client: UDS ECU index=0 transaction error=1
+W (272410) obd_client: UDS ECU index=0 transaction error=1
+W (272415) obd_client: UDS ECU index=0 transaction error=1
+W (272421) obd_client: UDS ECU index=0 transaction error=1
+W (272426) obd_client: UDS ECU index=0 transaction error=1
+W (272431) obd_client: UDS ECU index=0 transaction error=1
+I (272437) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x294A TX_UDS=[22 29 4A] STATUS=REQUEST_SENT DECODER=typed
+W (273437) obd_client: UDS ECU index=0 transaction error=2
+I (273437) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x294A TX_UDS=[22 29 4A] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (273445) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x179C TX_UDS=[22 17 9C] STATUS=REQUEST_SENT DECODER=typed
+W (274445) obd_client: UDS ECU index=0 transaction error=2
+I (274445) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x179C TX_UDS=[22 17 9C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (274453) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1063 TX_UDS=[22 10 63] STATUS=REQUEST_SENT DECODER=typed
+W (275453) obd_client: UDS ECU index=0 transaction error=2
+I (275453) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1063 TX_UDS=[22 10 63] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (275461) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1001 TX_UDS=[22 10 01] STATUS=REQUEST_SENT DECODER=typed
+W (275498) obd_client: RX overflow latched flags=0x80; cleared. Cumulative observations: RX0=3 RX1=18 (latch observations, not exact lost-frame counts)
+I (276175) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=9.99 fps total=276 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=18
+W (276460) obd_client: UDS ECU index=0 transaction error=2
+I (276460) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1001 TX_UDS=[22 10 01] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1000
+I (276468) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x149E TX_UDS=[22 14 9E] STATUS=REQUEST_SENT DECODER=typed
+W (276488) obd_client: UDS ECU index=0 transaction error=1
+I (276488) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x149E TX_UDS=[22 14 9E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=21
+I (276497) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1628 TX_UDS=[22 16 28] STATUS=REQUEST_SENT DECODER=typed
+W (277497) obd_client: UDS ECU index=0 transaction error=2
+I (277497) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1628 TX_UDS=[22 16 28] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (277505) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10FB TX_UDS=[22 10 FB] STATUS=REQUEST_SENT DECODER=typed
+W (278505) obd_client: UDS ECU index=0 transaction error=2
+I (278505) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10FB TX_UDS=[22 10 FB] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (278513) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14F7 TX_UDS=[22 14 F7] STATUS=REQUEST_SENT DECODER=typed
+W (279513) obd_client: UDS ECU index=0 transaction error=2
+I (279513) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14F7 TX_UDS=[22 14 F7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (279521) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x166F TX_UDS=[22 16 6F] STATUS=REQUEST_SENT DECODER=typed
+W (280521) obd_client: UDS ECU index=0 transaction error=2
+I (280521) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x166F TX_UDS=[22 16 6F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (280529) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1670 TX_UDS=[22 16 70] STATUS=REQUEST_SENT DECODER=typed
+I (281179) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=276 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=18
+W (281530) obd_client: UDS ECU index=0 transaction error=2
+I (281530) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1670 TX_UDS=[22 16 70] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (281538) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1282 TX_UDS=[22 12 82] STATUS=REQUEST_SENT DECODER=typed
+W (282538) obd_client: UDS ECU index=0 transaction error=2
+I (282538) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1282 TX_UDS=[22 12 82] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (282546) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1298 TX_UDS=[22 12 98] STATUS=REQUEST_SENT DECODER=typed
+W (283546) obd_client: UDS ECU index=0 transaction error=2
+I (283546) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1298 TX_UDS=[22 12 98] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (283554) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1299 TX_UDS=[22 12 99] STATUS=REQUEST_SENT DECODER=typed
+W (284554) obd_client: UDS ECU index=0 transaction error=2
+I (284554) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1299 TX_UDS=[22 12 99] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (284562) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x136E TX_UDS=[22 13 6E] STATUS=REQUEST_SENT DECODER=typed
+W (285562) obd_client: UDS ECU index=0 transaction error=2
+I (285562) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x136E TX_UDS=[22 13 6E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (285570) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1373 TX_UDS=[22 13 73] STATUS=REQUEST_SENT DECODER=typed
+I (286180) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=276 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=18
+W (286570) obd_client: UDS ECU index=0 transaction error=2
+I (286570) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1373 TX_UDS=[22 13 73] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (286578) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x136C TX_UDS=[22 13 6C] STATUS=REQUEST_SENT DECODER=typed
+W (287578) obd_client: UDS ECU index=0 transaction error=2
+I (287578) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x136C TX_UDS=[22 13 6C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (287586) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1371 TX_UDS=[22 13 71] STATUS=REQUEST_SENT DECODER=typed
+W (288586) obd_client: UDS ECU index=0 transaction error=2
+I (288586) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1371 TX_UDS=[22 13 71] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (288594) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x127D TX_UDS=[22 12 7D] STATUS=REQUEST_SENT DECODER=typed
+W (289594) obd_client: UDS ECU index=0 transaction error=2
+I (289594) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x127D TX_UDS=[22 12 7D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (289602) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1722 TX_UDS=[22 17 22] STATUS=REQUEST_SENT DECODER=typed
+W (290602) obd_client: UDS ECU index=0 transaction error=2
+I (290602) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1722 TX_UDS=[22 17 22] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (290610) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1725 TX_UDS=[22 17 25] STATUS=REQUEST_SENT DECODER=typed
+I (291185) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=276 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=18
+W (291610) obd_client: UDS ECU index=0 transaction error=2
+I (291610) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1725 TX_UDS=[22 17 25] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (291618) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1723 TX_UDS=[22 17 23] STATUS=REQUEST_SENT DECODER=typed
+I (291648) obd_client: UDS ECU index=0 service=0x22 response pending
+W (292159) obd_client: UDS ECU index=0 negative response service=0x22 DID=0x1723 NRC=0x14
+I (292160) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1723 TX_UDS=[22 17 23] RX_UDS=[7F 22 14] STATUS=NEGATIVE NRC=0x14 NRC_NAME=RESPONSE_TOO_LONG DURATION_MS=543
+I (292174) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1724 TX_UDS=[22 17 24] STATUS=REQUEST_SENT DECODER=typed
+I (292189) obd_client: UDS ReadDataByIdentifier ECU index=0 DID=0x1724 positive response; raw data length=3 (no OEM decoder applied)
+I (292196) obd_client: [OEM_DID_SCAN] TIME=291930 ECU=ENGINE CAN_FORMAT=11BIT BITRATE=500 TX_CAN_ID=0x7E0 RX_CAN_ID=0x7E8 SERVICE=0x22 IDENTIFIER=0x1724 TX_UDS=[22 17 24] RX_UDS=[CD 8B FF] STATUS=POSITIVE DATA_LENGTH=3 DATA=[CD 8B FF] DECODER=typed DURATION_MS=23
+I (292219) obd_client: [OEM_DID_DECODE] DID=0x1724 NAME="Early ignition counter cylinder 4" STATUS=RAW_ONLY DATA_LENGTH=3 DATA=[CD 8B FF] UNIT=count
+I (292234) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F7 TX_UDS=[22 10 F7] STATUS=REQUEST_SENT DECODER=typed
+W (293234) obd_client: UDS ECU index=0 transaction error=2
+I (293234) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F7 TX_UDS=[22 10 F7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (293242) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10FA TX_UDS=[22 10 FA] STATUS=REQUEST_SENT DECODER=typed
+W (294242) obd_client: UDS ECU index=0 transaction error=2
+I (294242) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10FA TX_UDS=[22 10 FA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (294250) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F8 TX_UDS=[22 10 F8] STATUS=REQUEST_SENT DECODER=typed
+W (295250) obd_client: UDS ECU index=0 transaction error=2
+I (295250) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F8 TX_UDS=[22 10 F8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (295258) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F5 TX_UDS=[22 10 F5] STATUS=REQUEST_SENT DECODER=typed
+I (296188) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.59 fps total=279 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=18
+W (296258) obd_client: UDS ECU index=0 transaction error=2
+I (296258) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F5 TX_UDS=[22 10 F5] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (296266) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F2 TX_UDS=[22 10 F2] STATUS=REQUEST_SENT DECODER=typed
+W (297266) obd_client: UDS ECU index=0 transaction error=2
+I (297266) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x10F2 TX_UDS=[22 10 F2] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (297274) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C8 TX_UDS=[22 11 C8] STATUS=REQUEST_SENT DECODER=typed
+W (298274) obd_client: UDS ECU index=0 transaction error=2
+I (298274) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11C8 TX_UDS=[22 11 C8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (298282) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11A4 TX_UDS=[22 11 A4] STATUS=REQUEST_SENT DECODER=typed
+W (299282) obd_client: UDS ECU index=0 transaction error=2
+I (299282) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11A4 TX_UDS=[22 11 A4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (299290) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x100C TX_UDS=[22 10 0C] STATUS=REQUEST_SENT DECODER=typed
+W (300290) obd_client: UDS ECU index=0 transaction error=2
+I (300290) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x100C TX_UDS=[22 10 0C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (300298) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14B4 TX_UDS=[22 14 B4] STATUS=REQUEST_SENT DECODER=typed
+I (301193) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=279 unique-IDs=3 last=STD:0x7E8/DLC=8 RXOVR0=3 RXOVR1=18
+W (301298) obd_client: UDS ECU index=0 transaction error=2
+I (301298) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x14B4 TX_UDS=[22 14 B4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (301306) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BC TX_UDS=[22 11 BC] STATUS=REQUEST_SENT DECODER=typed
+W (302306) obd_client: UDS ECU index=0 transaction error=2
+I (302306) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x11BC TX_UDS=[22 11 BC] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (302314) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1047 TX_UDS=[22 10 47] STATUS=REQUEST_SENT DECODER=typed
+W (303314) obd_client: UDS ECU index=0 transaction error=2
+I (303314) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x1047 TX_UDS=[22 10 47] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (303320) obd_client: [OEM_DID_SCAN] SUMMARY total=273 positive=5 negative=1 timeout=267
+W (303329) obd_client: [OEM_DID_SCAN] LittleFS support is unavailable in this build; file logging disabled and UART logging remains active
+I (303340) obd_client: [OEM_DID_SCAN] Started for ECU=TRANSMISSION queue_count=21 state=RUNNING
+I (303349) obd_client: [OEM_DID_SCAN] Starting VAG TCU candidate scan on TX=0x7E1 RX=0x7E9
+I (303363) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1118 TX_UDS=[22 11 18] STATUS=REQUEST_SENT DECODER=typed
+W (303374) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x1118 NRC=0x31
+I (303377) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1118 TX_UDS=[22 11 18] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=14
+I (303396) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1064 TX_UDS=[22 10 64] STATUS=REQUEST_SENT DECODER=typed
+W (303411) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x1064 NRC=0x31
+I (303413) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1064 TX_UDS=[22 10 64] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303432) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1079 TX_UDS=[22 10 79] STATUS=REQUEST_SENT DECODER=typed
+W (303447) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x1079 NRC=0x31
+I (303450) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1079 TX_UDS=[22 10 79] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303469) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x704F TX_UDS=[22 70 4F] STATUS=REQUEST_SENT DECODER=typed
+W (303484) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x704F NRC=0x31
+I (303487) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x704F TX_UDS=[22 70 4F] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303506) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x51A6 TX_UDS=[22 51 A6] STATUS=REQUEST_SENT DECODER=typed
+W (303521) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x51A6 NRC=0x31
+I (303524) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x51A6 TX_UDS=[22 51 A6] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303542) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x4E76 TX_UDS=[22 4E 76] STATUS=REQUEST_SENT DECODER=typed
+W (303558) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x4E76 NRC=0x31
+I (303560) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x4E76 TX_UDS=[22 4E 76] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303579) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x120F TX_UDS=[22 12 0F] STATUS=REQUEST_SENT DECODER=typed
+W (303594) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x120F NRC=0x31
+I (303597) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x120F TX_UDS=[22 12 0F] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303616) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x028D TX_UDS=[22 02 8D] STATUS=REQUEST_SENT DECODER=typed
+W (303631) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x028D NRC=0x31
+I (303634) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x028D TX_UDS=[22 02 8D] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303652) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x0301 TX_UDS=[22 03 01] STATUS=REQUEST_SENT DECODER=typed
+W (303668) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x0301 NRC=0x31
+I (303670) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x0301 TX_UDS=[22 03 01] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303689) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1010 TX_UDS=[22 10 10] STATUS=REQUEST_SENT DECODER=typed
+W (303704) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x1010 NRC=0x31
+I (303707) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x1010 TX_UDS=[22 10 10] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303726) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x38B2 TX_UDS=[22 38 B2] STATUS=REQUEST_SENT DECODER=typed
+W (303741) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x38B2 NRC=0x31
+I (303744) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x38B2 TX_UDS=[22 38 B2] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (303763) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x2104 TX_UDS=[22 21 04] STATUS=REQUEST_SENT DECODER=typed
+I (303803) obd_client: UDS ECU index=1 service=0x22 response pending
+W (304119) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x2104 NRC=0x31
+I (304120) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x2104 TX_UDS=[22 21 04] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=358
+I (304135) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x38BF TX_UDS=[22 38 BF] STATUS=REQUEST_SENT DECODER=typed
+W (304151) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x38BF NRC=0x31
+I (304153) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x38BF TX_UDS=[22 38 BF] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (304172) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x704E TX_UDS=[22 70 4E] STATUS=REQUEST_SENT DECODER=typed
+W (304187) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x704E NRC=0x31
+I (304190) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x704E TX_UDS=[22 70 4E] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (304209) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x2114 TX_UDS=[22 21 14] STATUS=REQUEST_SENT DECODER=typed
+I (304239) obd_client: UDS ECU index=1 service=0x22 response pending
+W (304570) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x2114 NRC=0x31
+I (304571) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x2114 TX_UDS=[22 21 14] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=363
+I (304586) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x38F1 TX_UDS=[22 38 F1] STATUS=REQUEST_SENT DECODER=typed
+W (304602) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x38F1 NRC=0x31
+I (304604) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x38F1 TX_UDS=[22 38 F1] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (304623) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x102B TX_UDS=[22 10 2B] STATUS=REQUEST_SENT DECODER=typed
+W (304638) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x102B NRC=0x31
+I (304641) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x102B TX_UDS=[22 10 2B] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (304660) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x102A TX_UDS=[22 10 2A] STATUS=REQUEST_SENT DECODER=typed
+W (304675) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x102A NRC=0x31
+I (304678) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x102A TX_UDS=[22 10 2A] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (304697) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x18E3 TX_UDS=[22 18 E3] STATUS=REQUEST_SENT DECODER=typed
+W (304712) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x18E3 NRC=0x31
+I (304714) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x18E3 TX_UDS=[22 18 E3] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (304733) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x0303 TX_UDS=[22 03 03] STATUS=REQUEST_SENT DECODER=typed
+W (304748) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x0303 NRC=0x31
+I (304751) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x0303 TX_UDS=[22 03 03] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=19
+I (304770) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x210F TX_UDS=[22 21 0F] STATUS=REQUEST_SENT DECODER=typed
+I (304810) obd_client: UDS ECU index=1 service=0x22 response pending
+W (305131) obd_client: UDS ECU index=1 negative response service=0x22 DID=0x210F NRC=0x31
+I (305132) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0x210F TX_UDS=[22 21 0F] RX_UDS=[7F 22 31] STATUS=NEGATIVE NRC=0x31 NRC_NAME=REQUEST_OUT_OF_RANGE DURATION_MS=363
+I (305145) obd_client: [OEM_DID_SCAN] SUMMARY total=21 positive=0 negative=21 timeout=0
+W (305154) obd_client: [OEM_DID_SCAN] LittleFS support is unavailable in this build; file logging disabled and UART logging remains active
+I (305165) obd_client: [OEM_DID_SCAN] Started for ECU=ENGINE queue_count=56 state=RUNNING
+I (305173) obd_client: [OEM_DID_SCAN] Starting BMW N63 DME candidate scan on TX=0x6F1 RX=0x612
+I (305188) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x582E TX_UDS=[22 58 2E] STATUS=REQUEST_SENT DECODER=typed
+W (306188) obd_client: UDS ECU index=8 transaction error=2
+I (306188) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x22 IDENTIFIER=0x582E TX_UDS=[22 58 2E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (306196) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0458 TX_UDS=[2C 10 04 58] STATUS=REQUEST_SENT DECODER=typed
+I (306211) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=4.78 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (307197) obd_client: UDS ECU index=8 transaction error=2
+I (307197) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0458 TX_UDS=[2C 10 04 58] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (307206) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0AF1 TX_UDS=[2C 10 0A F1] STATUS=REQUEST_SENT DECODER=typed
+W (308205) obd_client: UDS ECU index=8 transaction error=2
+I (308205) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0AF1 TX_UDS=[2C 10 0A F1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (308213) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0406 TX_UDS=[2C 10 04 06] STATUS=REQUEST_SENT DECODER=typed
+W (309213) obd_client: UDS ECU index=8 transaction error=2
+I (309213) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0406 TX_UDS=[2C 10 04 06] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (309221) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03EB TX_UDS=[2C 10 03 EB] STATUS=REQUEST_SENT DECODER=typed
+W (310222) obd_client: UDS ECU index=8 transaction error=2
+I (310222) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03EB TX_UDS=[2C 10 03 EB] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (310230) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0023 TX_UDS=[2C 10 00 23] STATUS=REQUEST_SENT DECODER=typed
+I (311215) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (311230) obd_client: UDS ECU index=8 transaction error=2
+I (311230) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0023 TX_UDS=[2C 10 00 23] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (311240) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x1881 TX_UDS=[2C 10 18 81] STATUS=REQUEST_SENT DECODER=typed
+W (312240) obd_client: UDS ECU index=8 transaction error=2
+I (312240) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x1881 TX_UDS=[2C 10 18 81] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (312248) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0708 TX_UDS=[2C 10 07 08] STATUS=REQUEST_SENT DECODER=typed
+W (313248) obd_client: UDS ECU index=8 transaction error=2
+I (313248) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0708 TX_UDS=[2C 10 07 08] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (313256) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0500 TX_UDS=[2C 10 05 00] STATUS=REQUEST_SENT DECODER=raw
+W (314256) obd_client: UDS ECU index=8 transaction error=2
+I (314256) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0500 TX_UDS=[2C 10 05 00] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (314264) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0501 TX_UDS=[2C 10 05 01] STATUS=REQUEST_SENT DECODER=raw
+W (315264) obd_client: UDS ECU index=8 transaction error=2
+I (315264) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0501 TX_UDS=[2C 10 05 01] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (315272) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0502 TX_UDS=[2C 10 05 02] STATUS=REQUEST_SENT DECODER=raw
+I (316217) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (316273) obd_client: UDS ECU index=8 transaction error=2
+I (316273) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0502 TX_UDS=[2C 10 05 02] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (316281) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x07D1 TX_UDS=[2C 10 07 D1] STATUS=REQUEST_SENT DECODER=raw
+W (317281) obd_client: UDS ECU index=8 transaction error=2
+I (317281) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x07D1 TX_UDS=[2C 10 07 D1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (317289) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0641 TX_UDS=[2C 10 06 41] STATUS=REQUEST_SENT DECODER=raw
+W (318289) obd_client: UDS ECU index=8 transaction error=2
+I (318289) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0641 TX_UDS=[2C 10 06 41] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (318297) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0644 TX_UDS=[2C 10 06 44] STATUS=REQUEST_SENT DECODER=raw
+W (319297) obd_client: UDS ECU index=8 transaction error=2
+I (319297) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0644 TX_UDS=[2C 10 06 44] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (319305) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x1388 TX_UDS=[2C 10 13 88] STATUS=REQUEST_SENT DECODER=raw
+W (320305) obd_client: UDS ECU index=8 transaction error=2
+I (320305) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x1388 TX_UDS=[2C 10 13 88] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (320313) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x1389 TX_UDS=[2C 10 13 89] STATUS=REQUEST_SENT DECODER=raw
+I (321218) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (321313) obd_client: UDS ECU index=8 transaction error=2
+I (321313) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x1389 TX_UDS=[2C 10 13 89] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (321321) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F4 TX_UDS=[2C 10 01 F4] STATUS=REQUEST_SENT DECODER=raw
+W (322321) obd_client: UDS ECU index=8 transaction error=2
+I (322321) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F4 TX_UDS=[2C 10 01 F4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (322329) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F6 TX_UDS=[2C 10 01 F6] STATUS=REQUEST_SENT DECODER=raw
+W (323329) obd_client: UDS ECU index=8 transaction error=2
+I (323329) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F6 TX_UDS=[2C 10 01 F6] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (323337) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F7 TX_UDS=[2C 10 01 F7] STATUS=REQUEST_SENT DECODER=raw
+W (324337) obd_client: UDS ECU index=8 transaction error=2
+I (324337) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F7 TX_UDS=[2C 10 01 F7] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (324345) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F8 TX_UDS=[2C 10 01 F8] STATUS=REQUEST_SENT DECODER=raw
+W (325345) obd_client: UDS ECU index=8 transaction error=2
+I (325345) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F8 TX_UDS=[2C 10 01 F8] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (325353) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0203 TX_UDS=[2C 10 02 03] STATUS=REQUEST_SENT DECODER=raw
+I (326218) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (326353) obd_client: UDS ECU index=8 transaction error=2
+I (326353) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0203 TX_UDS=[2C 10 02 03] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (326361) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04B0 TX_UDS=[2C 10 04 B0] STATUS=REQUEST_SENT DECODER=raw
+W (327361) obd_client: UDS ECU index=8 transaction error=2
+I (327361) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04B0 TX_UDS=[2C 10 04 B0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (327369) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04CF TX_UDS=[2C 10 04 CF] STATUS=REQUEST_SENT DECODER=raw
+W (328369) obd_client: UDS ECU index=8 transaction error=2
+I (328369) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04CF TX_UDS=[2C 10 04 CF] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (328377) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D0 TX_UDS=[2C 10 04 D0] STATUS=REQUEST_SENT DECODER=raw
+W (329377) obd_client: UDS ECU index=8 transaction error=2
+I (329377) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D0 TX_UDS=[2C 10 04 D0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (329385) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D1 TX_UDS=[2C 10 04 D1] STATUS=REQUEST_SENT DECODER=raw
+W (330385) obd_client: UDS ECU index=8 transaction error=2
+I (330385) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D1 TX_UDS=[2C 10 04 D1] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (330393) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D4 TX_UDS=[2C 10 04 D4] STATUS=REQUEST_SENT DECODER=raw
+I (331219) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (331394) obd_client: UDS ECU index=8 transaction error=2
+I (331394) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D4 TX_UDS=[2C 10 04 D4] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (331402) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D5 TX_UDS=[2C 10 04 D5] STATUS=REQUEST_SENT DECODER=raw
+W (332402) obd_client: UDS ECU index=8 transaction error=2
+I (332402) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D5 TX_UDS=[2C 10 04 D5] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (332410) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x083C TX_UDS=[2C 10 08 3C] STATUS=REQUEST_SENT DECODER=raw
+W (333410) obd_client: UDS ECU index=8 transaction error=2
+I (333410) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x083C TX_UDS=[2C 10 08 3C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (333418) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0385 TX_UDS=[2C 10 03 85] STATUS=REQUEST_SENT DECODER=typed
+W (334419) obd_client: UDS ECU index=8 transaction error=2
+I (334419) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0385 TX_UDS=[2C 10 03 85] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (334427) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0547 TX_UDS=[2C 10 05 47] STATUS=REQUEST_SENT DECODER=typed
+W (335427) obd_client: UDS ECU index=8 transaction error=2
+I (335427) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0547 TX_UDS=[2C 10 05 47] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (335435) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0772 TX_UDS=[2C 10 07 72] STATUS=REQUEST_SENT DECODER=typed
+I (336221) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (336436) obd_client: UDS ECU index=8 transaction error=2
+I (336436) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0772 TX_UDS=[2C 10 07 72] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (336444) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0420 TX_UDS=[2C 10 04 20] STATUS=REQUEST_SENT DECODER=raw
+W (337444) obd_client: UDS ECU index=8 transaction error=2
+I (337444) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0420 TX_UDS=[2C 10 04 20] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (337452) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0C94 TX_UDS=[2C 10 0C 94] STATUS=REQUEST_SENT DECODER=raw
+W (338452) obd_client: UDS ECU index=8 transaction error=2
+I (338452) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0C94 TX_UDS=[2C 10 0C 94] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (338460) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03F0 TX_UDS=[2C 10 03 F0] STATUS=REQUEST_SENT DECODER=raw
+W (339460) obd_client: UDS ECU index=8 transaction error=2
+I (339460) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03F0 TX_UDS=[2C 10 03 F0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (339468) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x041E TX_UDS=[2C 10 04 1E] STATUS=REQUEST_SENT DECODER=raw
+W (340468) obd_client: UDS ECU index=8 transaction error=2
+I (340468) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x041E TX_UDS=[2C 10 04 1E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (340476) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x042C TX_UDS=[2C 10 04 2C] STATUS=REQUEST_SENT DECODER=raw
+I (341221) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (341476) obd_client: UDS ECU index=8 transaction error=2
+I (341476) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x042C TX_UDS=[2C 10 04 2C] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (341484) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x042E TX_UDS=[2C 10 04 2E] STATUS=REQUEST_SENT DECODER=raw
+W (342484) obd_client: UDS ECU index=8 transaction error=2
+I (342484) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x042E TX_UDS=[2C 10 04 2E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (342492) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x041B TX_UDS=[2C 10 04 1B] STATUS=REQUEST_SENT DECODER=raw
+W (343492) obd_client: UDS ECU index=8 transaction error=2
+I (343492) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x041B TX_UDS=[2C 10 04 1B] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (343500) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0432 TX_UDS=[2C 10 04 32] STATUS=REQUEST_SENT DECODER=raw
+W (344500) obd_client: UDS ECU index=8 transaction error=2
+I (344500) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0432 TX_UDS=[2C 10 04 32] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (344508) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03E0 TX_UDS=[2C 10 03 E0] STATUS=REQUEST_SENT DECODER=raw
+W (345508) obd_client: UDS ECU index=8 transaction error=2
+I (345508) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03E0 TX_UDS=[2C 10 03 E0] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (345516) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03EA TX_UDS=[2C 10 03 EA] STATUS=REQUEST_SENT DECODER=raw
+I (346226) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (346516) obd_client: UDS ECU index=8 transaction error=2
+I (346516) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03EA TX_UDS=[2C 10 03 EA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (346524) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03E9 TX_UDS=[2C 10 03 E9] STATUS=REQUEST_SENT DECODER=raw
+W (347524) obd_client: UDS ECU index=8 transaction error=2
+I (347524) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03E9 TX_UDS=[2C 10 03 E9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (347532) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0405 TX_UDS=[2C 10 04 05] STATUS=REQUEST_SENT DECODER=raw
+W (348532) obd_client: UDS ECU index=8 transaction error=2
+I (348532) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0405 TX_UDS=[2C 10 04 05] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (348540) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0407 TX_UDS=[2C 10 04 07] STATUS=REQUEST_SENT DECODER=raw
+W (349540) obd_client: UDS ECU index=8 transaction error=2
+I (349540) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0407 TX_UDS=[2C 10 04 07] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (349548) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03F3 TX_UDS=[2C 10 03 F3] STATUS=REQUEST_SENT DECODER=raw
+W (350548) obd_client: UDS ECU index=8 transaction error=2
+I (350548) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x03F3 TX_UDS=[2C 10 03 F3] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (350556) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x05AA TX_UDS=[2C 10 05 AA] STATUS=REQUEST_SENT DECODER=raw
+I (351227) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (351557) obd_client: UDS ECU index=8 transaction error=2
+I (351557) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x05AA TX_UDS=[2C 10 05 AA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (351565) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0404 TX_UDS=[2C 10 04 04] STATUS=REQUEST_SENT DECODER=raw
+W (352565) obd_client: UDS ECU index=8 transaction error=2
+I (352565) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0404 TX_UDS=[2C 10 04 04] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (352573) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x076F TX_UDS=[2C 10 07 6F] STATUS=REQUEST_SENT DECODER=raw
+W (353573) obd_client: UDS ECU index=8 transaction error=2
+I (353573) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x076F TX_UDS=[2C 10 07 6F] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (353581) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x076D TX_UDS=[2C 10 07 6D] STATUS=REQUEST_SENT DECODER=raw
+W (354581) obd_client: UDS ECU index=8 transaction error=2
+I (354581) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x076D TX_UDS=[2C 10 07 6D] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (354589) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0709 TX_UDS=[2C 10 07 09] STATUS=REQUEST_SENT DECODER=raw
+W (355590) obd_client: UDS ECU index=8 transaction error=2
+I (355590) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0709 TX_UDS=[2C 10 07 09] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1002
+I (355598) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0010 TX_UDS=[2C 10 00 10] STATUS=REQUEST_SENT DECODER=raw
+I (356228) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (356598) obd_client: UDS ECU index=8 transaction error=2
+I (356598) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x0010 TX_UDS=[2C 10 00 10] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (356606) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x079E TX_UDS=[2C 10 07 9E] STATUS=REQUEST_SENT DECODER=raw
+W (357606) obd_client: UDS ECU index=8 transaction error=2
+I (357606) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x079E TX_UDS=[2C 10 07 9E] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (357614) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F9 TX_UDS=[2C 10 01 F9] STATUS=REQUEST_SENT DECODER=raw
+W (358614) obd_client: UDS ECU index=8 transaction error=2
+I (358614) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01F9 TX_UDS=[2C 10 01 F9] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (358622) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01FA TX_UDS=[2C 10 01 FA] STATUS=REQUEST_SENT DECODER=raw
+W (359622) obd_client: UDS ECU index=8 transaction error=2
+I (359622) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x01FA TX_UDS=[2C 10 01 FA] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (359630) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D2 TX_UDS=[2C 10 04 D2] STATUS=REQUEST_SENT DECODER=raw
+W (360630) obd_client: UDS ECU index=8 transaction error=2
+I (360630) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D2 TX_UDS=[2C 10 04 D2] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (360638) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D3 TX_UDS=[2C 10 04 D3] STATUS=REQUEST_SENT DECODER=raw
+I (361228) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.00 fps total=303 unique-IDs=3 last=STD:0x7E9/DLC=8 RXOVR0=3 RXOVR1=18
+W (361638) obd_client: UDS ECU index=8 transaction error=2
+I (361638) obd_client: [OEM_DID_SCAN] ECU=ENGINE SERVICE=0x2C IDENTIFIER=0x04D3 TX_UDS=[2C 10 04 D3] RX_UDS=[] STATUS=TIMEOUT DURATION_MS=1001
+I (361644) obd_client: [OEM_DID_SCAN] SUMMARY total=56 positive=0 negative=0 timeout=56
+W (361653) obd_client: [OEM_DID_SCAN] LittleFS support is unavailable in this build; file logging disabled and UART logging remains active
+I (361664) obd_client: [OEM_DID_SCAN] Started for ECU=TRANSMISSION queue_count=2 state=RUNNING
+I (361673) obd_client: [OEM_DID_SCAN] Starting BMW EGS candidate scan on TX=0x6F1 RX=0x618
+I (361687) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x22 IDENTIFIER=0xDA12 TX_UDS=[22 DA 12] STATUS=REQUEST_SENT DECODER=typed
+I (361703) obd_client: UDS ReadDataByIdentifier ECU index=9 DID=0xDA12 positive response; raw data length=2 (no OEM decoder applied)
+I (361705) obd_client: [OEM_DID_SCAN] TIME=361439 ECU=TRANSMISSION CAN_FORMAT=11BIT BITRATE=500 TX_CAN_ID=0x6F1 RX_CAN_ID=0x618 SERVICE=0x22 IDENTIFIER=0xDA12 TX_UDS=[22 DA 12] RX_UDS=[00 76] STATUS=POSITIVE DATA_LENGTH=2 DATA=[00 76] DECODER=typed DURATION_MS=18
+I (361728) obd_client: [OEM_DID_DECODE] DID=0xDA12 PROFILE=bmw-egs-atf-candidates NAME="Automatic transmission fluid temperature (BMW EGS)" VALUE=70.000000 UNIT=degC DECODE_KIND=3 FORMULA=raw*1-48 STATUS=CANDIDATE_NOT_VEHICLE_VERIFIED
+I (361750) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x21 IDENTIFIER=0x000A TX_UDS=[21 0A] STATUS=REQUEST_SENT DECODER=typed
+W (361765) obd_client: UDS ECU index=9 negative response service=0x21 DID=0x000A NRC=0x11
+I (361768) obd_client: [OEM_DID_SCAN] ECU=TRANSMISSION SERVICE=0x21 IDENTIFIER=0x000A TX_UDS=[21 0A] RX_UDS=[7F 21 11] STATUS=NEGATIVE NRC=0x11 NRC_NAME=SERVICE_NOT_SUPPORTED DURATION_MS=19
+I (361784) obd_client: [OEM_DID_SCAN] SUMMARY total=2 positive=1 negative=1 timeout=0
+I (361792) obd_client: [OEM_DID_SCAN] Broad powertrain sweep completed
+I (366228) obd_client: MCP2515 diag: CANSTAT=0x02 EFLG=0x00 TEC=0 REC=0 TXREQ-mask=0x0 RX-overflow=no; RXavg=0.39 fps total=305 unique-IDs=4 last=STD:0x618/DLC=5 RXOVR0=3 RXOVR1=18
+I (367249) onx_display: Dashboard page 4/8
+I (367632) onx_display: Dashboard page 5/8
+I (367940) onx_display: Dashboard page 6/8
+I (368199) onx_display: Dashboard page 7/8
+I (368507) onx_display: Dashboard page 8/8
+I

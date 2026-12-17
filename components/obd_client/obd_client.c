@@ -1837,8 +1837,12 @@ static void record_identity_response(const uds_event_t *event)
                                event->data, event->data_length);
         break;
     case 0xF1ADU:
-        safe_copy_string(s_vehicle_identity.f1ad, sizeof(s_vehicle_identity.f1ad), value);
-        break;
+         safe_copy_string(s_vehicle_identity.f1ad,
+                     sizeof(s_vehicle_identity.f1ad), value);
+         obd_vehicle_copy_ascii(s_vehicle_identity.f1ad_engine_code,
+                           sizeof(s_vehicle_identity.f1ad_engine_code),
+                           event->data, event->data_length);
+    break;
     case 0xF19EU:
         safe_copy_string(s_vehicle_identity.f19e, sizeof(s_vehicle_identity.f19e), value);
         break;
@@ -3297,13 +3301,20 @@ static bool pid_is_page_focused(const vehicle_ui_focus_t *focus, uint8_t pid)
                                          vehicle_ui_pid_focus_key(pid));
 }
 
+static bool pid_is_page_dependency_focused(const vehicle_ui_focus_t *focus,
+                                           uint8_t pid)
+{
+    return pid == 0x33U && pid_is_page_focused(focus, 0x0BU);
+}
+
 static void pid_scheduler_force_focus_due(int64_t now_us,
                                          const vehicle_ui_focus_t *focus)
 {
     size_t count = 0U;
     const parameter_descriptor_t *catalog = parameter_manager_catalog(&count);
     for (size_t i = 0U; i < count; ++i) {
-        if (pid_is_page_focused(focus, catalog[i].pid)) {
+        if (pid_is_page_focused(focus, catalog[i].pid) ||
+            pid_is_page_dependency_focused(focus, catalog[i].pid)) {
             s_next_due_us[catalog[i].pid] = now_us;
         }
     }
@@ -3326,16 +3337,19 @@ static uint8_t select_next_pid(int64_t now_us, const vehicle_ui_focus_t *focus)
         const uint8_t pid = catalog[i].pid;
         const bool eligible = pid_is_scheduled_for_focus(focus, pid);
         const bool page_focused = pid_is_page_focused(focus, pid);
+        const bool dependency_focused =
+            pid_is_page_dependency_focused(focus, pid);
         supported[pid] = eligible &&
                          parameter_manager_any_ecu_supports(pid);
-        prioritized[pid] = page_focused;
+        prioritized[pid] = page_focused || dependency_focused;
         const uint32_t period = catalog[i].update_period_ms;
         interval_ms[pid] = period;
         parameter_manager_set_effective_interval(pid, period);
-        if (page_focused && !s_pid_was_focused[pid]) {
+        const bool focused = page_focused || dependency_focused;
+        if (focused && !s_pid_was_focused[pid]) {
             s_next_due_us[pid] = now_us;
         }
-        s_pid_was_focused[pid] = page_focused;
+        s_pid_was_focused[pid] = focused;
     }
     return pid_scheduler_select(catalog, count, supported, s_next_due_us,
                                 interval_ms, prioritized, now_us);
@@ -4313,8 +4327,8 @@ static void did_poll_arm_after_identity(void)
         used += (size_t)snprintf(pool_text + used, sizeof(pool_text) - used,
                                  i == 0U ? "%s" : ",%s", pool[i]);
     }
-    const char *family = did_profile_engine_family(
-        obd_vehicle_string_known(s_vehicle_identity.f197) ? s_vehicle_identity.f197 : NULL);
+            const char *family = did_profile_engine_family(
+             s_vehicle_identity.f1ad_engine_code);
     ESP_LOGI(TAG,
              "[PROFILE] BRAND=%s VIN=%s MODEL_YEAR=%s F197=\"%s\" ENGINE_FAMILY=%s ECU_PROFILE=%s MATCH=%s ROLE=%s POOL_PROFILES=%u",
              did_profile_brand_name(s_dp.brand), s_vehicle_identity.vin,
@@ -4327,6 +4341,8 @@ static void did_poll_arm_after_identity(void)
     ESP_LOGD(TAG, "[PROFILE] pool=[%s]", pool_text);
 
     did_poll_set_build(&s_dp.set, role, pool, pool_count);
+    s_dp.set.brand = s_dp.brand;
+    s_dp.set.oil_pid_supported = parameter_manager_any_ecu_supports(0x5CU);
     const uint8_t tcu_index = s_dp.transmission_ecu_index;
     const size_t tcu_pool_count = did_profile_transmission_pool(s_dp.brand, pool);
     if (tcu_pool_count == 0U) {
@@ -4445,10 +4461,11 @@ static int did_poll_select_candidate(int64_t now_us,
         const size_t supported = did_poll_count(&s_dp.set, DID_POLL_SUPPORTED);
         const size_t not_ready = did_poll_count(&s_dp.set, DID_POLL_NOT_READY);
         obd_log_deferred(ESP_LOG_INFO,
-                 "[DID_POLL] Round 1 complete: candidates=%u supported=%u not_ready=%u excluded=%u skipped=%u; active poll set=%u",
+                 "[DID_POLL] Round 1 complete: candidates=%u supported=%u not_ready=%u excluded=%u skipped=%u oil_suppressed=%u; active poll set=%u",
                  (unsigned)s_dp.set.count, (unsigned)supported, (unsigned)not_ready,
                  (unsigned)did_poll_count(&s_dp.set, DID_POLL_EXCLUDED),
                  (unsigned)did_poll_count(&s_dp.set, DID_POLL_SKIPPED),
+                 (unsigned)did_poll_count(&s_dp.set, DID_POLL_OIL_SUPPRESSED),
                  (unsigned)(supported + not_ready));
     }
 
@@ -4707,16 +4724,30 @@ static void did_poll_handle_event(uint8_t ecu_index, const uds_event_t *event,
         did_poll_2104_assumption_t assumption = DID_POLL_2104_NO_ASSUMPTION;
         const bool decoded = did_poll_decode_response(entry, event->data, event->data_length,
                                                       &value, &assumption);
+        const bool implausible = decoded && !uds_did_value_plausible(d, value);
         if (d->role == DIAG_ECU_ROLE_TRANSMISSION) did_poll_transmission_response();
         did_poll_record_positive(&s_dp.set, (size_t)s_dp.current, now_us);
+        const uint32_t previous_oil_key = s_dp.set.selected_oil_key;
+        const bool publish = did_poll_oil_response(&s_dp.set, (size_t)s_dp.current,
+                                                   decoded, value);
+        if (previous_oil_key == 0U && s_dp.set.selected_oil_key != 0U) {
+            obd_log_deferred(ESP_LOG_INFO,
+                             "[OIL_SOURCE] SELECTED SERVICE=0x%02X DID=0x%04X VALUE=%.1f; plausible candidate, not vehicle-verified",
+                             d->service, d->did, value);
+        }
         ++s_dp.positive_count;
-        if (decoded) {
+        if (publish && implausible) {
+            did_poll_publish(entry, 0.0, "OUT OF RANGE", now_us, NULL);
+        } else if (publish && decoded) {
             did_poll_publish(entry, value, NULL, now_us,
                              assumption == DID_POLL_2104_ASSUMED_U8_MINUS_40
                                  ? "ATF temp (A-40?)"
                                  : (assumption == DID_POLL_2104_ASSUMED_S16_LE
                                      ? "ATF temp (S16LE?)" : NULL));
-        } else {
+        } else if (publish && uds_did_engine_oil_priority(
+                       d->role, d->service, d->did, d->name, d->unit) != 0U) {
+            did_poll_publish(entry, 0.0, "UNDECODED", now_us, NULL);
+        } else if (publish) {
             char title[32];
             char state[48];
             char short_raw[37];
@@ -4734,7 +4765,14 @@ static void did_poll_handle_event(uint8_t ecu_index, const uds_event_t *event,
         {
             char raw_hex[256] = {0};
             format_hex_bytes(event->data, event->data_length, raw_hex, sizeof(raw_hex));
-            if (decoded && assumption != DID_POLL_2104_NO_ASSUMPTION) {
+            if (implausible) {
+                obd_log_deferred(ESP_LOG_WARN,
+                     "[DID_POLL] PHASE=%s PROFILE=%s SERVICE=0x%02X DID=0x%04X STATUS=IMPLAUSIBLE NAME=\"%s\" VALUE=%.3f UNIT=%s RAW_LEN=%u RAW=[%s]",
+                     did_poll_phase_name(), profile, d->service, d->did,
+                     d->name != NULL ? d->name : "unknown", value,
+                     d->unit != NULL ? d->unit : "raw",
+                     (unsigned)event->data_length, raw_hex);
+            } else if (decoded && assumption != DID_POLL_2104_NO_ASSUMPTION) {
                 obd_log_deferred(ESP_LOG_INFO,
                          "[DID_POLL] PHASE=%s PROFILE=%s SERVICE=0x%02X DID=0x%04X STATUS=POSITIVE_CANDIDATE FORMULA=%s VALUE=%.3f UNIT=degC RAW_LEN=%u RAW=[%s] DURATION_MS=%lld",
                          did_poll_phase_name(), profile, d->service, d->did,
@@ -4772,19 +4810,24 @@ static void did_poll_handle_event(uint8_t ecu_index, const uds_event_t *event,
                      d->name != NULL ? d->name : "unknown");
         }
         did_poll_record_pending(&s_dp.set, (size_t)s_dp.current, now_us);
-        did_poll_publish(entry, 0.0, "NOT READY", now_us, NULL);
+        did_poll_suppress_other_oil(&s_dp.set, (size_t)s_dp.current);
+        if (did_poll_oil_visible(&s_dp.set, (size_t)s_dp.current))
+            did_poll_publish(entry, 0.0, "NOT READY", now_us, NULL);
         break; /* the final response/timeout is still to come */
     case UDS_EVENT_NEGATIVE_RESPONSE:
         if (event->did != d->did || event->service != d->service) return;
         if (d->role == DIAG_ECU_ROLE_TRANSMISSION) did_poll_transmission_response();
         did_poll_record_negative(&s_dp.set, (size_t)s_dp.current, event->nrc, now_us);
+        did_poll_suppress_other_oil(&s_dp.set, (size_t)s_dp.current);
         if (entry->state == DID_POLL_EXCLUDED) vehicle_ui_remove_did(did_poll_key(d));
         obd_log_deferred(ESP_LOG_INFO,
                  "[DID_POLL] PHASE=%s PROFILE=%s SERVICE=0x%02X DID=0x%04X STATUS=NEGATIVE NRC=0x%02X NRC_NAME=%s ACTION=%s",
                  did_poll_phase_name(), profile, d->service, d->did, event->nrc,
                  nrc_name(event->nrc),
-                 entry->state == DID_POLL_EXCLUDED ? "EXCLUDED" : "SUPPORTED_NOT_READY");
-        if (entry->state == DID_POLL_NOT_READY) {
+                 entry->state == DID_POLL_EXCLUDED ? "EXCLUDED" :
+                 entry->state == DID_POLL_OIL_SUPPRESSED ? "OIL_SUPPRESSED" : "SUPPORTED_NOT_READY");
+        if (entry->state == DID_POLL_NOT_READY &&
+            did_poll_oil_visible(&s_dp.set, (size_t)s_dp.current)) {
             did_poll_publish(entry, 0.0, "NOT READY", now_us, NULL);
         }
         s_dp.waiting = false;
@@ -4819,7 +4862,8 @@ static void did_poll_handle_event(uint8_t ecu_index, const uds_event_t *event,
                       ? (d->role == DIAG_ECU_ROLE_TRANSMISSION
                              ? "SKIPPED_ROUTE_SILENT" : "SKIPPED_TIMEOUT")
                       : "RETRY"));
-        if (entry->state == DID_POLL_NOT_READY) {
+        if (entry->state == DID_POLL_NOT_READY &&
+            did_poll_oil_visible(&s_dp.set, (size_t)s_dp.current)) {
             did_poll_publish(entry, 0.0, "NOT READY", now_us, NULL);
         }
         s_dp.waiting = false;
@@ -4913,6 +4957,23 @@ bool obd_client_test_pid_focus_due_persists(void)
     ok = ok && select_next_pid(2000000LL, &focus) == 0x05U &&
          s_next_due_us[0x05U] == 2000000LL &&
          select_next_pid(2001000LL, &focus) == 0x05U;
+
+    const uint8_t map_support[4] = {0U, 0x20U, 0U, 0U};
+    const uint8_t barometric_support[4] = {0U, 0U, 0x20U, 0U};
+    parameter_manager_init();
+    ok = ok && parameter_manager_record_supported_page(
+                   0x7E8U, false, 0x00U, map_support) == ESP_OK &&
+         parameter_manager_record_supported_page(
+                   0x7E8U, false, 0x20U, barometric_support) == ESP_OK;
+    memset(s_pid_was_focused, 0, sizeof(s_pid_was_focused));
+    memset(s_next_due_us, 0, sizeof(s_next_due_us));
+    focus.metric_keys[0] = vehicle_ui_pid_focus_key(0x0BU);
+    focus.auxiliary_count = 1U;
+    focus.auxiliary_keys[0] = vehicle_ui_pid_focus_key(0x33U);
+    ok = ok && select_next_pid(3000000LL, &focus) == 0x0BU;
+    s_next_due_us[0x0BU] = 3250000LL;
+    ok = ok && select_next_pid(3010000LL, &focus) == 0x33U;
+
     s_discovery_complete = saved_discovery;
     memset(s_pid_was_focused, 0, sizeof(s_pid_was_focused));
     memset(s_next_due_us, 0, sizeof(s_next_due_us));
@@ -4942,6 +5003,12 @@ bool obd_client_test_pid_focus_eligibility(void)
     ok = ok && pid_is_scheduled_for_focus(&focus, 0x5CU) &&
          !pid_is_scheduled_for_focus(&focus, 0x0CU) &&
          !pid_is_page_focused(&focus, 0x0CU);
+    focus.active = true;
+    focus.metric_keys[0] = vehicle_ui_pid_focus_key(0x0BU);
+    focus.auxiliary_keys[0] = vehicle_ui_pid_focus_key(0x33U);
+    ok = ok && pid_is_scheduled_for_focus(&focus, 0x33U) &&
+         pid_is_page_dependency_focused(&focus, 0x33U) &&
+         !pid_is_page_focused(&focus, 0x33U);
     return ok;
 }
 

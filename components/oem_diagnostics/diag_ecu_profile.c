@@ -164,7 +164,8 @@ bool diag_ecu_profile_is_known(const char *profile_id)
     size_t count = 0U;
     const uds_did_descriptor_t *catalog = uds_did_catalog_table(&count);
     for (size_t i = 0U; i < count; ++i) {
-        if (catalog[i].profile_id != NULL &&
+        if (!uds_did_catalog_is_excluded(catalog[i].did) &&
+            catalog[i].profile_id != NULL &&
             strcmp(catalog[i].profile_id, profile_id) == 0 &&
             catalog[i].manual_probe_allowed &&
             (catalog[i].role == DIAG_ECU_ROLE_ENGINE ||

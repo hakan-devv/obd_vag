@@ -1,0 +1,3 @@
+ecu profile choosing(0xF197); obd_client.c:L1649
+VW için F197 metninde MED17, ME17 gibi belirli ifadeler arıyor.
+Golf’ün yanıtı R4 1.6l TDI; bu ifadeleri içermediğinden profil eşleşmiyor.

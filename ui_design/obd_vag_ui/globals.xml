@@ -1,0 +1,23 @@
+<globals>
+	<subjects>
+		<int name="dashboard_count" value="4" />
+		<int name="dashboard_voltage_visible" value="1" />
+		<int name="dashboard_status_kind" value="1" />
+		<string name="dashboard_brand" value="VW" />
+		<string name="dashboard_status" value="CONNECTED" />
+		<string name="dashboard_voltage" value="14.12 V" />
+		<string name="dashboard_empty" value="WAITING FOR ECU DATA" />
+		<string name="metric_1_title" value="Engine speed" />
+		<string name="metric_1_value" value="1503 rpm" />
+		<string name="metric_1_secondary" value="" />
+		<string name="metric_2_title" value="Vehicle speed" />
+		<string name="metric_2_value" value="14 km/h" />
+		<string name="metric_2_secondary" value="" />
+		<string name="metric_3_title" value="Coolant temperature" />
+		<string name="metric_3_value" value="89 C" />
+		<string name="metric_3_secondary" value="" />
+		<string name="metric_4_title" value="Intake pressure" />
+		<string name="metric_4_value" value="52 kPa" />
+		<string name="metric_4_secondary" value="" />
+	</subjects>
+</globals>

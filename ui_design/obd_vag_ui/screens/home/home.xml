@@ -1,0 +1,41 @@
+<screen>
+	<styles>
+		<style name="background" bg_color="0x080C12" bg_opa="255"
+			border_width="0" radius="0" pad_all="0" />
+		<style name="waiting" text_color="0x94A3B8" text_align="center" />
+	</styles>
+	<view width="320" height="240" scrollable="false">
+		<style name="background" />
+		<telemetry_header brand="{dashboard_brand}" status="{dashboard_status}"
+			status_kind="{dashboard_status_kind}"
+			voltage="{dashboard_voltage}" voltage_visible="{dashboard_voltage_visible != 0}" />
+		<lv_obj name="metric_grid" x="0" y="36" width="320" height="204"
+			scrollable="false" gesture_bubble="true"
+			style_bg_opa="0" style_border_width="0" style_pad_all="0">
+			<metric_card x="0" y="0"
+				width="{dashboard_count == 1 ? 320 : 160}"
+				height="{dashboard_count LE 2 ? 204 : 102}"
+				hidden="{dashboard_count LT 1}"
+				title="{metric_1_title}" value="{metric_1_value}"
+				secondary="{metric_1_secondary}" />
+			<metric_card x="160" y="0" width="160"
+				height="{dashboard_count LE 2 ? 204 : 102}"
+				hidden="{dashboard_count LT 2}"
+				title="{metric_2_title}" value="{metric_2_value}"
+				secondary="{metric_2_secondary}" />
+			<metric_card x="0" y="102"
+				width="{dashboard_count == 3 ? 320 : 160}" height="102"
+				hidden="{dashboard_count LT 3}"
+				title="{metric_3_title}" value="{metric_3_value}"
+				secondary="{metric_3_secondary}" />
+			<metric_card x="160" y="102" width="160" height="102"
+				hidden="{dashboard_count LT 4}"
+				title="{metric_4_title}" value="{metric_4_value}"
+				secondary="{metric_4_secondary}" />
+			<lv_label text="{dashboard_empty}" align="center" width="100%"
+				hidden="{dashboard_count != 0}" gesture_bubble="true">
+				<style name="waiting" />
+			</lv_label>
+		</lv_obj>
+	</view>
+</screen>

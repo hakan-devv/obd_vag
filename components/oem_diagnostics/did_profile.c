@@ -18,19 +18,49 @@ static bool wmi_is(const char *vin, const char *wmi)
 
 did_brand_t did_profile_brand_from_vin(const char *vin)
 {
-    if (vin == NULL || strnlen(vin, 4U) < 3U) return DID_BRAND_UNKNOWN;
-    static const char *const bmw[] = {"WBA", "WBS", "WBY"};
-    static const char *const audi[] = {"WAU", "WUA", "TRU"};
-    static const char *const vw[] = {"WVW", "WVG", "WV1", "WV2", "WV3",
-                                      "3VW", "1VW", "9BW", "AAV", "LFV", "8AW"};
+    if (vin == NULL || strnlen(vin, 4U) < 3U)
+        return DID_BRAND_UNKNOWN;
+
+    static const char *const bmw[] = {
+        "WBA", "WBS", "WBY", "WBX",
+        "5UX", "5UM", "5YM", "4US",
+        "3MW", "3MF"
+    };
+
+    static const char *const audi[] = {
+        "WAU", "WUA", "TRU", "WA1", "93U"
+    };
+
+    static const char *const vw[] = {
+        "WVW", "WVG", "WV1", "WV2",
+        "WV3", "WV5", "VWV", "3VW",
+        "1VW", "1V1", "9BW", "AAV",
+        "LFV", "LSV", "8AW", "XW8"
+    };
+
+    static const char *const skoda[] = {
+        "TMB", "TMP"
+    };
+
+    static const char *const seat[] = {
+        "VSS"
+    };
+
     for (size_t i = 0; i < sizeof(bmw) / sizeof(bmw[0]); ++i)
         if (wmi_is(vin, bmw[i])) return DID_BRAND_BMW;
+
     for (size_t i = 0; i < sizeof(audi) / sizeof(audi[0]); ++i)
         if (wmi_is(vin, audi[i])) return DID_BRAND_AUDI;
-    if (wmi_is(vin, "TMB")) return DID_BRAND_SKODA;
-    if (wmi_is(vin, "VSS")) return DID_BRAND_SEAT;
+
+    for (size_t i = 0; i < sizeof(skoda) / sizeof(skoda[0]); ++i)
+        if (wmi_is(vin, skoda[i])) return DID_BRAND_SKODA;
+
+    for (size_t i = 0; i < sizeof(seat) / sizeof(seat[0]); ++i)
+        if (wmi_is(vin, seat[i])) return DID_BRAND_SEAT;
+
     for (size_t i = 0; i < sizeof(vw) / sizeof(vw[0]); ++i)
         if (wmi_is(vin, vw[i])) return DID_BRAND_VW;
+
     return DID_BRAND_UNKNOWN;
 }
 
@@ -617,6 +647,61 @@ bool did_poll_contains_key(const did_poll_set_t *set, uint32_t key)
     return false;
 }
 
+static unsigned oil_priority(const uds_did_descriptor_t *d)
+{
+    return d == NULL ? 0U : uds_did_engine_oil_priority(
+        d->role, d->service, d->did, d->name, d->unit);
+}
+
+static unsigned oil_probe_priority(const did_poll_set_t *set,
+                                   const uds_did_descriptor_t *d)
+{
+    const unsigned priority = oil_priority(d);
+    if (set->brand == DID_BRAND_SKODA) {
+        if (priority == 1U && d->service == 0x22U && d->did == 0x11BDU) return 2U;
+        if (priority == 2U && d->service == 0x22U && d->did == 0x11BEU) return 1U;
+    }
+    return priority;
+}
+
+bool did_poll_oil_visible(const did_poll_set_t *set, size_t index)
+{
+    if (set == NULL || index >= set->count) return false;
+    const uds_did_descriptor_t *d = set->entries[index].descriptor;
+    if (oil_priority(d) == 0U) return true;
+    return !set->oil_pid_supported && set->selected_oil_key != 0U &&
+           did_poll_key(d) == set->selected_oil_key;
+}
+
+void did_poll_suppress_other_oil(did_poll_set_t *set, size_t index)
+{
+    if (set == NULL || index >= set->count) return;
+    did_poll_entry_t *entry = &set->entries[index];
+    if (oil_priority(entry->descriptor) != 0U &&
+        (set->oil_pid_supported || set->selected_oil_key != 0U) &&
+        !did_poll_oil_visible(set, index) &&
+        (entry->state == DID_POLL_SUPPORTED || entry->state == DID_POLL_NOT_READY)) {
+        entry->state = DID_POLL_OIL_SUPPRESSED;
+    }
+}
+
+bool did_poll_oil_response(did_poll_set_t *set, size_t index,
+                           bool decoded, double value)
+{
+    if (set == NULL || index >= set->count) return false;
+    const uds_did_descriptor_t *d = set->entries[index].descriptor;
+    if (oil_priority(d) == 0U) return true;
+    if (!set->oil_pid_supported && set->selected_oil_key == 0U &&
+        decoded && uds_did_value_plausible(d, value)) {
+        set->selected_oil_key = did_poll_key(d);
+        for (size_t i = 0U; i < set->count; ++i) {
+            did_poll_suppress_other_oil(set, i);
+        }
+    }
+    did_poll_suppress_other_oil(set, index);
+    return did_poll_oil_visible(set, index);
+}
+
 int did_poll_next_untested(const did_poll_set_t *set)
 {
     const size_t count = set != NULL && set->count < DID_POLL_MAX_ENTRIES
@@ -648,7 +733,20 @@ int did_poll_next_untested_focused(const did_poll_set_t *set,
             if (visible_metric_keys[j] == key) return (int)i;
         }
     }
-    return visible_only ? -1 : first_background;
+    if (visible_only || first_background < 0) return visible_only ? -1 : first_background;
+    unsigned best_priority = oil_probe_priority(set, set->entries[first_background].descriptor);
+    if (best_priority != 0U) {
+        for (size_t i = 0U; i < count; ++i) {
+            const did_poll_entry_t *entry = &set->entries[i];
+            const unsigned priority = oil_probe_priority(set, entry->descriptor);
+            if (entry->state == DID_POLL_UNTESTED && priority != 0U &&
+                priority < best_priority) {
+                best_priority = priority;
+                first_background = (int)i;
+            }
+        }
+    }
+    return first_background;
 }
 
 int did_poll_next_due(const did_poll_set_t *set, int64_t now_us)

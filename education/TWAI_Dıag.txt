@@ -1,0 +1,217 @@
+TWAI diag: state=running TX/RX-queue=0/0 handoff-queue=0 handoff-dropped=0 TEC/REC=0/0 
+TX-failed=0 RX-missed=0 RX-overrun=0 arbitration-lost=0 bus-errors=0 alerts=0x00000002; 
+RXavg=0.00 fps total=3061 unique-IDs=20 last=EXT:0x18DAF110/DLC=8
+
+
+Bu satırı **CAN iletişiminin sağlık raporu** gibi düşünebilirsin. Bazı alanlar o anı, bazıları ise zaman içinde biriken olayları gösteriyor.
+
+## 1. `state=running`
+
+TWAI kontrolcüsü **çalışır durumda**.
+
+Bu, ESP’nin CAN kontrolcüsünün durmadığını gösterir; ancak tek başına ECU’nun isteklere cevap verdiğini veya bütün verilerin doğru olduğunu garanti etmez.
+
+Diğer olası durumlar arasında `stopped`, `bus-off` ve `recovering` bulunuyor.
+
+---
+
+## 2. `TX/RX-queue=0/0`
+
+Bunlar iki ayrı kuyruk:
+
+- **TX queue = 0:** O anda gönderilmek üzere bekleyen veya gönderimi henüz tamamlanmamış frame yok.
+- **RX queue = 0:** TWAI sürücüsünün RX kuyruğunda okunmayı bekleyen frame yok.
+
+RX kuyruğunun kapasitesi mevcut kodda **256 frame**.
+
+Bu değerler birer **anlık fotoğraf**. Sıfır olmaları, önceki beş saniye boyunca kuyrukların hep boş kaldığı anlamına gelmez.
+
+> TX yazılım kuyruğu devre dışı olsa da sayaç, gönderimi sürmekte olan frame’i kapsayabilir.
+
+---
+
+## 3. `handoff-queue=0`
+
+Bu, bizim eklediğimiz **ara RX kuyruğu**.
+
+Akış basitleştirilmiş haliyle:
+
+```text
+CAN hattı
+   ↓
+TWAI RX kuyruğu — 256 frame
+   ↓
+Ayrı CAN RX görevi
+   ↓
+Ara kuyruk — 1024 frame
+   ↓
+OBD/UDS işleme
+```
+
+`handoff-queue=0`, ölçüm anında ara kuyrukta işlenmeyi bekleyen frame olmadığını söylüyor. Bu da anlık olarak protokol tarafının geride kalmadığını gösterir; fakat geçmişteki en yüksek doluluk değerini göstermez.
+
+## 4. `handoff-dropped=0`
+
+Ara kuyruk dolu olduğu için **kaybedilen frame sayısı**.
+
+Burada `0`: bu sayaç açısından ara kuyrukta taşma görülmemiş.
+
+Bu alan `handoff-queue`dan farklı:
+
+- `handoff-queue`: **Şu anda** kaç frame bekliyor?
+- `handoff-dropped`: Kuyruk dolduğu için **kaç frame kaybedildi?**
+
+---
+
+## 5. `TEC/REC=0/0`
+
+CAN kontrolcüsünün iki hata sayacı:
+
+- **TEC — Transmit Error Counter:** Gönderimle ilgili CAN hatalarıyla yükselir.
+- **REC — Receive Error Counter:** Almayla ilgili CAN hatalarıyla yükselir.
+
+Bunlar toplam hata geçmişi değil; kontrolcünün **mevcut hata durumu** için kullandığı, zamanla artıp azalabilen sayaçlar.
+
+`0/0`, bu anda kontrolcünün hata sayaçlarının sıfır olduğunu gösteriyor.
+
+**Arbitrasyon kaybı normal CAN mekanizmasıdır.** Bu yüzden arbitrasyon kaybedilirken TEC/REC’nin sıfır kalması mümkündür.
+
+---
+
+## 6. `TX-failed=0`
+
+Başarısız olan **frame gönderim denemelerinin** sayısı.
+
+Burada sıfır. Senin logunun sonraki bölümünde bu sayaç, arbitrasyon kayıplarıyla birlikte yükseliyordu.
+
+Önemli ayrım: Bu sayı **başarısız PID sayısı değildir**. Aynı PID için birden fazla gönderim denemesi yapılabilir; ilk deneme başarısız olup sonraki deneme başarılı olabilir.
+
+---
+
+## 7. `RX-missed=0`
+
+TWAI sürücüsünün RX tarafında kayıp sayısı.
+
+ESP-IDF’ye göre bu sayaç özellikle **sürücü RX kuyruğu dolduğu için kaybedilen mesajları** kapsar; etkinse bazı donanım errata geçici çözüm kaynaklı kayıplar da bu sayaca dahil olabilir.
+
+Bu satırda `0`: sürücünün bu sayaçla bildirdiği kayıp yok.
+
+## 8. `RX-overrun=0`
+
+Bu da RX kaybı, ama farklı noktada: **kontrolcünün donanım RX FIFO’su taşmışsa** bu sayaç yükselir.
+
+Kısaca:
+
+| Sayaç | Kayıp noktası |
+|---|---|
+| `RX-overrun` | TWAI donanım RX FIFO’su |
+| `RX-missed` | TWAI sürücü RX kuyruğu veya ilgili errata durumu |
+| `handoff-dropped` | Bizim 1024 frame’lik ara kuyruk |
+
+Üçünün de sıfır olması **bu test için iyi bir sonuç**; fakat sistemin her koşulda hiç frame kaçırmayacağını kanıtlamaz.
+
+---
+
+## 9. `arbitration-lost=0`
+
+ESP’nin CAN hattında **arbitrasyonu kaç kez kaybettiği**.
+
+Arbitrasyon basitçe: Aynı anda iki cihaz konuşmak isterse, CAN ID önceliğine göre biri devam eder, diğeri bekler/kaybeder.
+
+Bu satırda `0`; fakat senin logunun ilerleyen bölümünde sayı yükselmişti. Bu, CAN hattının kendi başına bozuk olduğu anlamına gelmez. Bizim mevcut single-shot uygulamamızda kaybedilen deneme başarısız sayılıp uygun koşullarda tekrar deneniyor.
+
+---
+
+## 10. `bus-errors=0`
+
+Kontrolcünün tespit ettiği CAN hattı hatalarının sayısı. Örneğin bit, CRC, format veya ACK hataları bu kategoriye girebilir.
+
+`0`, bu sayacın izlediği türde hata görülmediğini söyler. **Arbitrasyon kaybı bus error değildir**; dolayısıyla biri artarken diğeri sıfır kalabilir.
+
+---
+
+## 11. `alerts=0x00000002`
+
+Bu değer tek bir sayı değil; bir **bit maskesi**. Bitler farklı olayları temsil ediyor.
+
+Bu satırda:
+
+```text
+0x00000002 = TX_SUCCESS
+```
+
+Yani kontrolcüden **başarılı gönderim uyarısı gözlenmiş**.
+
+Önemli: Bizim kod bu uyarıları `OR` ile geçmişe ekliyor. Yani bu alan “tam şu anda gönderim oluyor” veya “tam olarak bir gönderim başarılı oldu” demek değil.
+
+Ayrıca CAN gönderiminin başarılı olması, **istenen ECU’nun isteği işlediğini veya cevap verdiğini kanıtlamaz**.
+
+Örneğin logunda daha sonra görülen `0x00000482` şu bitlerin birleşimi:
+
+```text
+0x002 = TX_SUCCESS
+0x080 = ARBITRATION_LOST
+0x400 = TX_FAILED
+```
+
+---
+
+## 12. `RXavg=0.00 fps`
+
+Son başarılı teşhis çıktısından bu yana, uygulamanın işlediği ortalama **frame/saniye** sayısı.
+
+Örneğin beş saniyede uygulamaya 100 frame ulaştıysa yaklaşık:
+
+```text
+100 / 5 = 20 frame/saniye
+```
+
+Burada dikkat edilmesi gereken şey: **Bu, CAN hattındaki toplam trafik hızı değil.** Aktif aşamada yazılım filtresinden geçen ve uygulamaya teslim edilen frame’ler sayılıyor. Filtrelenen diğer araç frame’leri bu ortalamaya girmez.
+
+Bu satırdaki `0.00`, son ölçüm aralığında uygulama tarafında sayılan frame olmadığını gösteriyor; **“CAN hattında hiçbir trafik yok” demek değil**. Fiat logunda bu sırada VEH DID’lerine cevap bekleniyordu.
+
+İlk teşhis çıktısında da henüz önceki ölçüm aralığı olmadığı için ortalama özellikle `0` gösterilir.
+
+---
+
+## 13. `total=3061`
+
+Uygulamanın başlangıcından itibaren işlediği toplam **3061 CAN frame**.
+
+Bu:
+
+- 3061 farklı sensör değil.
+- 3061 başarılı PID cevabı değil.
+- 3061 byte da değil.
+
+Ayrıca bu toplam, başlangıçtaki **filtrelenmemiş pasif dinleme** sırasında görülen frame’leri de kapsıyor. Dolayısıyla aktif OBD cevaplarının sayısı olarak okunmamalı.
+
+## 14. `unique-IDs=20`
+
+Uygulamanın şimdiye kadar gördüğü **20 farklı CAN ID/format kombinasyonu**.
+
+Bu da 20 ECU veya 20 sensör demek değil. Bir CAN ID birçok farklı mesaj taşıyabilir; başlangıçtaki pasif dinleme trafiği de bu sayıya dahildir.
+
+Kod en fazla 32 farklı ID kaydediyor; kapasite aşılırsa çıktıda tablo dolu bilgisi gösteriliyor.
+
+---
+
+## 15. `last=EXT:0x18DAF110/DLC=8`
+
+Uygulamanın işlediği **son frame**:
+
+- `EXT`: **29-bit extended CAN ID**.
+- `0x18DAF110`: Frame’in CAN adresi. Bu testte doğrulanan ECU yanıt adresi.
+- `DLC=8`: Frame’in veri uzunluğu **8 byte**.
+
+Bu alan yalnızca en son görülen frame’i gösterir; o frame’in ne kadar süre önce geldiğini veya içindeki PID/DID’yi göstermez.
+
+---
+
+## Bu satırın kısa özeti
+
+> “TWAI çalışıyor; ölçüm anında kuyruklar boş; ilgili RX kayıp ve CAN hata sayaçları sıfır. Daha önce başarılı bir TX uyarısı görülmüş. Son ölçüm aralığında uygulamaya frame ulaşmamış; en son görülen cevap adresi `0x18DAF110`.”
+
+**Ama:** Bu satır, araç ECU’sunun her sorguya cevap verdiğini ya da ekran akışının kesintisiz olduğunu tek başına kanıtlamaz. Senin logunda da RX kaybı sıfırken VEH sorguları zaman aşımına uğruyordu.
+
+Kaynaklar: `teşhis hesabı`, `CAN sürücüsü`.

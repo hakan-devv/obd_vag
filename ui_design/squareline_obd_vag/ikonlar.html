@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gösterge simgeleri</title>
+  <style>
+    @font-face {
+      font-family: DashboardIcons;
+      src: url("assets/fonts/fa-solid-900.ttf") format("truetype");
+    }
+    body { font: 16px system-ui, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; color: #172033; }
+    h1 { margin-bottom: 8px; }
+    p { line-height: 1.5; }
+    .notice { background: #edf4ff; padding: 12px; border-radius: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; }
+    .icon { font-family: DashboardIcons; font-size: 32px; display: block; margin-bottom: 10px; }
+    .code { color: #475569; font-size: 14px; }
+    button { display: block; margin-top: 10px; padding: 7px 12px; cursor: pointer; }
+    #status { min-height: 1.5em; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Gösterge simgeleri</h1>
+  <p>Bu sayfa projede kullanılmak üzere seçilen 18 simgeyi gösterir. Bir simgenin
+    <strong>Kopyala</strong> düğmesine basıp SquareLine'daki etiketin Text alanına yapıştır.</p>
+  <p class="notice">Etikette <strong>Font1</strong> seçili olmalı. Üst şeritte değişiklik
+    doğrudan uygulanır; kart simgeleri cihazda veri türüne göre kod tarafından yeniden seçilir.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div class="grid" id="icons"></div>
+  <p>Kaynak: Font Awesome Free 6.7.2; font lisansı assets/fonts klasöründedir.</p>
+  <script>
+    const icons = [
+      ["Yağdanlık", "F613"], ["Akü", "F5DF"], ["Termometre", "F2C9"],
+      ["Yakıt pompası", "F52F"], ["Alev / egzoz", "F06D"], ["Rüzgâr / hava", "F72E"],
+      ["Gösterge", "F625"], ["Araba", "F1B9"], ["Saat", "F017"], ["Yol", "F018"],
+      ["Dişli", "F013"], ["Ayar", "F1DE"], ["Şimşek", "F0E7"], ["Genel", "F0C9"],
+      ["Damlacık", "F043"], ["Anahtar", "F0AD"], ["Yüksek sıcaklık", "F769"], ["Fan", "F863"]
+    ];
+    const grid = document.getElementById("icons");
+    const status = document.getElementById("status");
+    for (const [name, code] of icons) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const glyph = document.createElement("span");
+      glyph.className = "icon";
+      glyph.textContent = String.fromCodePoint(parseInt(code, 16));
+      const title = document.createElement("strong");
+      title.textContent = name;
+      const number = document.createElement("div");
+      number.className = "code";
+      number.textContent = "U+" + code;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Kopyala";
+      button.addEventListener("click", async () => {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(glyph.textContent);
+            status.textContent = name + " kopyalandı. SquareLine'daki Text alanına yapıştır.";
+            return;
+          } catch (error) {
+            console.error("Panoya kopyalanamadı:", error);
+          }
+        }
+        const range = document.createRange();
+        range.selectNodeContents(glyph);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "Otomatik kopyalanamadı. Seçilen simgeyi Ctrl+C ile kopyala.";
+      });
+      card.append(glyph, title, number, button);
+      grid.appendChild(card);
+    }
+  </script>
+</body>
+</html>

@@ -68,6 +68,7 @@ typedef enum {
     DID_POLL_NOT_READY, /* ECU knows the DID but has no data yet (0x78/0x22...) */
     DID_POLL_EXCLUDED,  /* NRC 0x31 and other hard rejections: never asked again */
     DID_POLL_SKIPPED,   /* route did not respond; support remains unknown */
+    DID_POLL_OIL_SUPPRESSED, /* another oil source owns the header */
 } did_poll_state_t;
 
 typedef struct {
@@ -84,6 +85,9 @@ typedef struct {
 typedef struct {
     did_poll_entry_t entries[DID_POLL_MAX_ENTRIES];
     size_t count;
+    did_brand_t brand;
+    uint32_t selected_oil_key;
+    bool oil_pid_supported;
 } did_poll_set_t;
 
 typedef enum {
@@ -104,6 +108,10 @@ bool did_poll_decode_response(const did_poll_entry_t *entry, const uint8_t *data
                               did_poll_2104_assumption_t *assumption);
 bool did_poll_contains(const did_poll_set_t *set, uint16_t did, uint8_t service);
 bool did_poll_contains_key(const did_poll_set_t *set, uint32_t key);
+bool did_poll_oil_response(did_poll_set_t *set, size_t index,
+                           bool decoded, double value);
+bool did_poll_oil_visible(const did_poll_set_t *set, size_t index);
+void did_poll_suppress_other_oil(did_poll_set_t *set, size_t index);
 int did_poll_next_untested(const did_poll_set_t *set);
 int did_poll_next_untested_focused(const did_poll_set_t *set,
                                   const uint32_t *visible_metric_keys,

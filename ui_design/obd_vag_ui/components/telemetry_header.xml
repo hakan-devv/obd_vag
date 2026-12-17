@@ -1,0 +1,70 @@
+<component>
+	<api>
+		<prop name="brand" type="string" default="OBD_VAG" bindable="true" />
+		<prop name="voltage" type="string" default="" bindable="true" />
+		<prop name="voltage_visible" type="bool" default="false" bindable="true" />
+		<prop name="status" type="string" default="WAITING FOR CAN" bindable="true" />
+		<prop name="status_kind" type="int" default="0" bindable="true" />
+	</api>
+
+	<styles>
+		<style
+			name="header"
+			bg_color="0x0F1722"
+			bg_opa="255"
+			border_color="0x1E293B"
+			border_width="1"
+			border_side="bottom"
+			radius="0"
+			pad_all="0"
+		/>
+		<style name="brand_text" text_color="0xF8FAFC" />
+		<style name="voltage_text" text_color="0x55D6A5" />
+		<style name="status_text" text_color="0xF5B942" />
+		<style name="status_online" text_color="0x55D6A5" />
+		<style name="status_error" text_color="0xF87171" />
+	</styles>
+
+	<view
+		extends="lv_obj"
+		width="320"
+		height="36"
+		scrollable="false"
+		gesture_bubble="true"
+	>
+		<style name="header" />
+		<lv_label
+			name="lbl_brand"
+			text="{brand}"
+			align="left_mid"
+			x="8"
+			width="76"
+			gesture_bubble="true"
+		>
+			<style name="brand_text" />
+		</lv_label>
+		<lv_label
+			name="lbl_voltage"
+			text="{voltage}"
+			align="left_mid"
+			x="91"
+			width="62"
+			hidden="{!voltage_visible}"
+			gesture_bubble="true"
+		>
+			<style name="voltage_text" />
+		</lv_label>
+		<lv_label
+			name="lbl_status"
+			text="{status}"
+			align="right_mid"
+			x="-8"
+			width="154"
+			gesture_bubble="true"
+		>
+			<style name="status_text" />
+			<style name="status_online" enabled="{status_kind == 1}" />
+			<style name="status_error" enabled="{status_kind == 2}" />
+		</lv_label>
+	</view>
+</component>

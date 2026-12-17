@@ -71,6 +71,10 @@ bool uds_did_catalog_is_valid(uint16_t did, diag_ecu_role_t role);
 bool uds_did_catalog_decode(const uds_did_descriptor_t *descriptor,
                             const uint8_t *data, size_t length,
                             double *value);
+unsigned uds_did_engine_oil_priority(diag_ecu_role_t role, uint8_t service,
+                                     uint16_t did, const char *name,
+                                     const char *unit);
+bool uds_did_value_plausible(const uds_did_descriptor_t *descriptor, double value);
 bool uds_did_catalog_is_query_allowed(uint16_t did,
                                       diag_ecu_role_t role,
                                       const char *profile_id,

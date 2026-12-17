@@ -22,7 +22,7 @@ typedef enum {
 typedef void (*vehicle_ui_generated_init_fn)(void);
 
 #define VEHICLE_UI_FOCUS_MAX_METRICS 5U
-#define VEHICLE_UI_FOCUS_MAX_AUX_METRICS 5U
+#define VEHICLE_UI_FOCUS_MAX_AUX_METRICS 6U
 #define VEHICLE_UI_PID_FOCUS_PREFIX 0xF1000000UL
 #define VEHICLE_UI_PID_FOCUS_PREFIX_MASK 0xFF000000UL
 

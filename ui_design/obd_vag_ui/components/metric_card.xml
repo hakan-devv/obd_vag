@@ -1,0 +1,31 @@
+<component>
+	<api>
+		<prop name="title" type="string" default="ENGINE SPEED" bindable="true" />
+		<prop name="value" type="string" default="1503 rpm" bindable="true" />
+		<prop name="secondary" type="string" default="" bindable="true" />
+	</api>
+	<styles>
+		<style name="section" bg_color="0x101923" bg_opa="255"
+			border_color="0x26384A" border_width="1"
+			border_side="full" radius="0" pad_all="0" />
+		<style name="title_text" text_color="0x94A3B8" text_align="center" />
+		<style name="value_text" text_color="0xF4F7FA" text_align="center" />
+		<style name="secondary_text" text_color="0x39C6E8" text_align="center" />
+	</styles>
+	<view extends="lv_obj" width="160" height="102" scrollable="false"
+		gesture_bubble="true">
+		<style name="section" />
+		<lv_label name="metric_title" text="{title}" width="100%"
+			align="top_mid" y="12" long_mode="dots" gesture_bubble="true">
+			<style name="title_text" />
+		</lv_label>
+		<lv_label name="metric_value" text="{value}" width="100%"
+			align="center" y="0" long_mode="dots" gesture_bubble="true">
+			<style name="value_text" />
+		</lv_label>
+		<lv_label name="metric_secondary" text="{secondary}" width="100%"
+			align="bottom_mid" y="-10" long_mode="dots" gesture_bubble="true">
+			<style name="secondary_text" />
+		</lv_label>
+	</view>
+</component>

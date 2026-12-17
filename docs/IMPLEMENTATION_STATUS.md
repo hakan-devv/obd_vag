@@ -6,6 +6,12 @@
 
 ## Current CrowPanel/TWAI migration
 
+- Mode 01 PID 0x33 (barometric pressure) is retained in the decoder catalog but
+  omitted from dashboard pages. While PID 0x0B is visible, PID 0x33 is polled
+  every second as a prioritized page dependency. The PID 0x0B card shows
+  manifold absolute pressure minus fresh barometric pressure (gauge pressure);
+  it shows `--` instead of the absolute value whenever either input is invalid
+  or stale. kPa values continue to be rendered in bar by the dashboard.
 - The `vehicle_ui_updates` task takes one LVGL lock for a batch of queued
   updates (released when the queue is empty or after about 10 ms) instead of one
   lock per item, and redraws after a DID add/remove only when the visible page

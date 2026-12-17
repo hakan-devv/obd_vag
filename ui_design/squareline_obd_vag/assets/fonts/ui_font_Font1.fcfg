@@ -1,0 +1,33 @@
+{
+  "codename": "Font1",
+  "ttf_path": "/assets/fonts/fa-solid-900.ttf",
+  "bin_path": "/assets/fonts\\ui_font_Font1.bin",
+  "c_path": "/assets/fonts\\ui_font_Font1.c",
+  "cfg_path": "/assets/fonts\\ui_font_Font1.fcfg",
+  "size": 16,
+  "bpp": 4,
+  "letters": 0,
+  "ranges": [
+    "0xF013",
+    "  0xF017",
+    "  0xF018",
+    "  0xF043",
+    "  0xF06D",
+    "  0xF0AD",
+    "  0xF0C9",
+    "  0xF0E7",
+    "  0xF1B9",
+    "  0xF1DE",
+    "  0xF2C9",
+    "  0xF52F",
+    "  0xF5DF",
+    "  0xF613",
+    "  0xF625",
+    "  0xF72E",
+    "  0xF769",
+    "  0xF863"
+  ],
+  "symbols": "",
+  "customparams": "--no-compress --no-prefilter",
+  "uploaded": false
+}

@@ -347,6 +347,10 @@ static bool test_standard_pid_decoders(void)
     CHECK(parameter_manager_decode_obd(0x7E8U, false, 0x05U, coolant_data,
         sizeof(coolant_data), 200U, &value) == ESP_OK);
     CHECK(value.value > 49.99f && value.value < 50.01f);
+    const uint8_t barometric_data[1] = {0x64U};
+    CHECK(parameter_manager_decode_obd(0x7E8U, false, 0x33U, barometric_data,
+        sizeof(barometric_data), 300U, &value) == ESP_OK);
+    CHECK(value.value == 100.0f && value.pid == 0x33U);
     return true;
 }
 
@@ -1166,13 +1170,13 @@ static bool test_uds_clears_transport_after_error_and_timeout(void)
 static bool test_did_profile_pool_and_nrc_pruning(void)
 {
     const uint16_t excluded[] = {
-        0x1221U, 0x16EEU, 0x104BU, 0x10FFU, 0x1100U, 0x1104U, 0x1105U,
+        0x1221U, 0x16EEU, 0x104BU,
         0x1131U, 0x11D0U, 0x13FCU, 0x1164U, 0x13FDU, 0xF41FU, 0x147DU,
         0x16ECU, 0x16EDU, 0x14CCU, 0x14D1U, 0x163BU, 0x167DU,
         0x10E6U, 0x10E5U, 0x15B7U, 0x11C9U, 0x1169U, 0x11FFU,
         0x1200U, 0x1201U, 0x1202U, 0x39FFU, 0x1B04U, 0x11B9U,
         0x1175U, 0x11B8U, 0xF446U, 0x13F6U, 0x181AU, 0x11E0U,
-        0xF442U, 0x1356U, 0x1063U,
+        0xF442U, 0x1356U, 0x1063U, 0x0010U, 0x582EU, 0xF405U,
     };
     for (size_t i = 0U; i < sizeof(excluded) / sizeof(excluded[0]); ++i) {
         CHECK(uds_did_catalog_is_excluded(excluded[i]));
@@ -1183,7 +1187,11 @@ static bool test_did_profile_pool_and_nrc_pruning(void)
         CHECK(uds_did_catalog_is_excluded(did));
     }
     CHECK(!uds_did_catalog_is_excluded(0x10CFU));
-    CHECK(!uds_did_catalog_is_excluded(0x10E0U));
+    CHECK(uds_did_catalog_is_excluded(0x10E0U));
+    CHECK(!uds_did_catalog_is_excluded(0x10E2U));
+    CHECK(uds_did_catalog_find(0x0010U, DIAG_ECU_ROLE_ENGINE) == NULL);
+    CHECK(uds_did_catalog_find(0x582EU, DIAG_ECU_ROLE_ENGINE) == NULL);
+    CHECK(!uds_did_catalog_is_valid(0xF405U, DIAG_ECU_ROLE_ENGINE));
     CHECK(did_profile_brand_from_vin("WVWZZZAAZ") == DID_BRAND_VW);
     CHECK(did_profile_brand_from_vin("VSSZZZ") == DID_BRAND_SEAT);
     CHECK(did_profile_brand_from_vin("WBA12345") == DID_BRAND_BMW);
@@ -1255,6 +1263,42 @@ static int test_did_index(const did_poll_set_t *set, uint8_t service, uint16_t d
             set->entries[i].descriptor->did == did) return (int)i;
     }
     return -1;
+}
+
+static bool test_restored_injector_deviation_dids(void)
+{
+    const uint16_t dids[] = {0x10FFU, 0x1105U, 0x1100U, 0x1104U};
+    const did_brand_t brands[] = {
+        DID_BRAND_VW, DID_BRAND_AUDI, DID_BRAND_SEAT, DID_BRAND_SKODA,
+    };
+    const uint8_t positive[] = {0x01U, 0x2CU};
+    const uint8_t negative[] = {0xFFU, 0x9CU};
+    const char *profiles[DID_PROFILE_POOL_MAX] = {0};
+    for (size_t i = 0U; i < sizeof(dids) / sizeof(dids[0]); ++i) {
+        double value = 0.0;
+        const uds_did_descriptor_t *d = uds_did_catalog_find(dids[i], DIAG_ECU_ROLE_ENGINE);
+        CHECK(!uds_did_catalog_is_excluded(dids[i]) && d != NULL);
+        CHECK(d->unit != NULL && strcmp(d->unit, "mg/str") == 0);
+        CHECK(uds_did_catalog_is_query_allowed(dids[i], DIAG_ECU_ROLE_ENGINE,
+                                               NULL, false, false, true));
+        CHECK(uds_did_catalog_decode(d, positive, sizeof(positive), &value));
+        CHECK(value > 2.999 && value < 3.001);
+        CHECK(uds_did_catalog_decode(d, negative, sizeof(negative), &value));
+        CHECK(value > -1.001 && value < -0.999);
+        CHECK(!uds_did_catalog_decode(d, positive, 1U, &value));
+    }
+    for (size_t b = 0U; b < sizeof(brands) / sizeof(brands[0]); ++b) {
+        const size_t count = did_profile_pool(brands[b], NULL, profiles);
+        CHECK(did_poll_set_build(&set, DIAG_ECU_ROLE_ENGINE, profiles, count) > 0U);
+        for (size_t i = 0U; i < sizeof(dids) / sizeof(dids[0]); ++i) {
+            const int index = test_did_index(&set, 0x22U, dids[i]);
+            CHECK(index >= 0);
+            CHECK(set.entries[index].state == DID_POLL_UNTESTED);
+            CHECK(strcmp(set.entries[index].descriptor->profile_id, "vw-touareg-engine") == 0);
+            CHECK(strcmp(set.entries[index].descriptor->unit, "mg/str") == 0);
+        }
+    }
+    return true;
 }
 
 static bool test_transmission_auto_profiles(void)
@@ -1596,6 +1640,229 @@ static bool test_engine_oil_temperature_did_decoders(void)
                                    sizeof(oil_11be), &value, &assumption));
     CHECK(assumption == DID_POLL_2104_NO_ASSUMPTION);
     CHECK(value > 95.89 && value < 95.91);
+
+    const uint8_t golf_2013_11be[] = {0x0DU, 0x58U};
+    CHECK(obd_client_test_did_response(0x11BEU, golf_2013_11be,
+                                       sizeof(golf_2013_11be), &value));
+    CHECK(value > 68.49 && value < 68.51);
+    const uint8_t implausible_10a7[] = {0x00U, 0x1DU};
+    CHECK(!obd_client_test_did_response(0x10A7U, implausible_10a7,
+                                        sizeof(implausible_10a7), &value));
+    const uint8_t valid_202f[] = {0x0DU, 0x1BU};
+    CHECK(obd_client_test_did_response(0x202FU, valid_202f, sizeof(valid_202f), &value));
+    CHECK(value > 62.39 && value < 62.41);
+    const uint8_t implausible_duty[] = {0x61U, 0xA7U};
+    CHECK(!obd_client_test_did_response(0x16EEU, implausible_duty,
+                                        sizeof(implausible_duty), &value));
+    const uint8_t implausible_fuel_pressure[] = {0xFFU, 0xFFU};
+    CHECK(!obd_client_test_did_response(0x11C8U, implausible_fuel_pressure,
+                                        sizeof(implausible_fuel_pressure), &value));
+    const uint8_t implausible_golf_torque[] = {0xEEU, 0x00U};
+    CHECK(!obd_client_test_did_response(0x1047U, implausible_golf_torque,
+                                        sizeof(implausible_golf_torque), &value));
+    const uint8_t valid_torque[] = {0x01U, 0xCDU};
+    CHECK(obd_client_test_did_response(0x1047U, valid_torque, sizeof(valid_torque), &value));
+    CHECK(value > 46.09 && value < 46.11);
+    const uds_did_descriptor_t *torque = NULL;
+    size_t catalog_count = 0U;
+    const uds_did_descriptor_t *catalog = uds_did_catalog_table(&catalog_count);
+    for (size_t i = 0U; i < catalog_count; ++i) {
+        if (catalog[i].did == 0x1047U &&
+            strcmp(catalog[i].profile_id, "audi-a6-md1") == 0) {
+            torque = &catalog[i];
+            break;
+        }
+    }
+    const uint8_t implausible_torque[] = {0xEEU, 0x0DU};
+    CHECK(torque != NULL &&
+          uds_did_catalog_decode(torque, implausible_torque, sizeof(implausible_torque), &value) &&
+          !uds_did_value_plausible(torque, value));
+
+    const unsigned bd_priority = uds_did_engine_oil_priority(
+        DIAG_ECU_ROLE_ENGINE, 0x22U, 0x11BDU, "Motor yag sicakligi", "degC");
+    const unsigned be_priority = uds_did_engine_oil_priority(
+        DIAG_ECU_ROLE_ENGINE, 0x22U, 0x11BEU, "2. varyant motor yag sicakligi", "degC");
+    CHECK(bd_priority != 0U && bd_priority < be_priority);
+    CHECK(uds_did_engine_oil_priority(DIAG_ECU_ROLE_TRANSMISSION, 0x22U,
+                                      0x11BEU, "Engine oil temperature", "degC") == 0U);
+    CHECK(uds_did_engine_oil_priority(DIAG_ECU_ROLE_ENGINE, 0x22U,
+                                      0x10E6U, "Knock retard", "degC") == 0U);
+    CHECK(uds_did_engine_oil_priority(DIAG_ECU_ROLE_ENGINE, 0x2CU,
+                                      0x0458U, "Engine oil temperature", "degC") != 0U);
+
+    d = uds_did_catalog_find(0x202FU, DIAG_ECU_ROLE_ENGINE);
+    CHECK(d != NULL && uds_did_value_plausible(d, -20.0) &&
+          uds_did_value_plausible(d, 215.0) &&
+          !uds_did_value_plausible(d, -20.1) &&
+          !uds_did_value_plausible(d, 215.1));
+    return true;
+}
+
+static bool test_engine_torque_candidates(void)
+{
+    const did_brand_t brands[] = {DID_BRAND_SKODA, DID_BRAND_VW, DID_BRAND_AUDI};
+    const char *profiles[DID_PROFILE_POOL_MAX] = {0};
+    const uint8_t skoda_raw[] = {0x01U, 0xCDU};
+    const uint8_t golf_raw[] = {0x00U, 0xFDU};
+    const uint8_t outlier[] = {0xEEU, 0x00U};
+    const uint8_t stopped_outlier[] = {0xFAU, 0x00U};
+    const uint8_t negative_torque[] = {0xFEU, 0x0CU};
+    double value = 0.0;
+
+    for (size_t i = 0U; i < sizeof(brands) / sizeof(brands[0]); ++i) {
+        const size_t count = did_profile_pool(brands[i], NULL, profiles);
+        CHECK(did_poll_set_build(&set, DIAG_ECU_ROLE_ENGINE, profiles, count) > 0U);
+        const int index = test_did_index(&set, 0x22U, 0x1047U);
+        CHECK(index >= 0);
+        const did_poll_entry_t *entry = &set.entries[index];
+        did_poll_2104_assumption_t assumption = DID_POLL_2104_NO_ASSUMPTION;
+        CHECK(did_poll_decode_response(entry, skoda_raw, sizeof(skoda_raw), &value, &assumption));
+        CHECK(value > 46.09 && value < 46.11 && uds_did_value_plausible(entry->descriptor, value));
+        CHECK(did_poll_decode_response(entry, golf_raw, sizeof(golf_raw), &value, &assumption));
+        CHECK(value > 25.29 && value < 25.31 && uds_did_value_plausible(entry->descriptor, value));
+        CHECK(did_poll_decode_response(entry, outlier, sizeof(outlier), &value, &assumption));
+        CHECK(!uds_did_value_plausible(entry->descriptor, value));
+        CHECK(did_poll_decode_response(entry, stopped_outlier, sizeof(stopped_outlier), &value, &assumption));
+        CHECK(!uds_did_value_plausible(entry->descriptor, value));
+        CHECK(uds_did_value_plausible(entry->descriptor, -100.0) &&
+              !uds_did_value_plausible(entry->descriptor, -100.1) &&
+              uds_did_value_plausible(entry->descriptor, 5000.0) &&
+              !uds_did_value_plausible(entry->descriptor, 5000.1));
+        CHECK(entry->descriptor->decode_kind ==
+              (brands[i] == DID_BRAND_AUDI ? UDS_DID_DECODE_U16_BE : UDS_DID_DECODE_S16_BE));
+        CHECK(did_poll_decode_response(entry, negative_torque, sizeof(negative_torque),
+                                       &value, &assumption));
+        if (brands[i] == DID_BRAND_AUDI) {
+            CHECK(!uds_did_value_plausible(entry->descriptor, value));
+        } else {
+            CHECK(value > -50.01 && value < -49.99 &&
+                  uds_did_value_plausible(entry->descriptor, value));
+        }
+    }
+    return true;
+}
+
+static bool test_engine_oil_brand_order(void)
+{
+    const did_brand_t brands[] = {
+        DID_BRAND_SKODA, DID_BRAND_VW, DID_BRAND_AUDI, DID_BRAND_SEAT,
+    };
+    const char *profiles[DID_PROFILE_POOL_MAX] = {0};
+    for (size_t b = 0U; b < sizeof(brands) / sizeof(brands[0]); ++b) {
+        const size_t count = did_profile_pool(brands[b], NULL, profiles);
+        CHECK(did_poll_set_build(&set, DIAG_ECU_ROLE_ENGINE, profiles, count) > 0U);
+        set.brand = brands[b];
+        for (size_t i = 0U; i < set.count; ++i) {
+            const uds_did_descriptor_t *d = set.entries[i].descriptor;
+            if (uds_did_engine_oil_priority(d->role, d->service, d->did,
+                                            d->name, d->unit) == 0U) {
+                set.entries[i].state = DID_POLL_EXCLUDED;
+            }
+        }
+        const uint16_t first = brands[b] == DID_BRAND_SKODA ? 0x11BEU : 0x11BDU;
+        const uint16_t second = brands[b] == DID_BRAND_SKODA ? 0x11BDU : 0x11BEU;
+        const int first_index = did_poll_next_untested_focused(&set, NULL, 0U, false);
+        CHECK(first_index >= 0 && set.entries[first_index].descriptor->did == first);
+        const uint8_t be_raw[] = {0x0EU, 0x66U};
+        const uint8_t bd_raw[] = {0x1BU, 0x5DU};
+        const uint8_t *raw = first == 0x11BEU ? be_raw : bd_raw;
+        double value = 0.0;
+        did_poll_2104_assumption_t assumption = DID_POLL_2104_NO_ASSUMPTION;
+        CHECK(did_poll_decode_response(&set.entries[first_index], raw, 2U, &value, &assumption));
+        CHECK(first == 0x11BEU ? (value > 95.49 && value < 95.51)
+                               : (value > 70.04 && value < 70.06));
+        did_poll_record_positive(&set, (size_t)first_index, 1);
+        CHECK(did_poll_oil_response(&set, (size_t)first_index, true, value));
+        CHECK(set.selected_oil_key == did_poll_key(set.entries[first_index].descriptor));
+
+        set.selected_oil_key = 0U;
+        CHECK(!did_poll_oil_response(&set, (size_t)first_index, true, -300.0));
+        CHECK(set.selected_oil_key == 0U);
+        did_poll_record_negative(&set, (size_t)first_index, 0x31U, 2);
+        const int second_index = did_poll_next_untested_focused(&set, NULL, 0U, false);
+        CHECK(second_index >= 0 && set.entries[second_index].descriptor->did == second);
+        raw = second == 0x11BEU ? be_raw : bd_raw;
+        CHECK(did_poll_decode_response(&set.entries[second_index], raw, 2U, &value, &assumption));
+        did_poll_record_positive(&set, (size_t)second_index, 3);
+        CHECK(did_poll_oil_response(&set, (size_t)second_index, true, value));
+        CHECK(set.selected_oil_key == did_poll_key(set.entries[second_index].descriptor));
+
+        did_poll_record_negative(&set, (size_t)second_index, 0x31U, 3);
+        const int third_index = did_poll_next_untested_focused(&set, NULL, 0U, false);
+        CHECK(third_index >= 0 && set.entries[third_index].descriptor->did == 0x202FU);
+        CHECK(set.selected_oil_key == did_poll_key(set.entries[second_index].descriptor));
+
+        set.selected_oil_key = 0U;
+        did_poll_record_positive(&set, (size_t)third_index, 4);
+        CHECK(did_poll_oil_response(&set, (size_t)third_index, true, 60.9));
+        CHECK(set.selected_oil_key == did_poll_key(set.entries[third_index].descriptor));
+    }
+    return true;
+}
+
+static bool test_engine_oil_source_selection(void)
+{
+    const uds_did_descriptor_t *golf = uds_did_catalog_find(0x202FU, DIAG_ECU_ROLE_ENGINE);
+    const uint8_t golf_raw[] = {0x0DU, 0x1BU};
+    double golf_value = 0.0;
+    CHECK(golf != NULL && uds_did_catalog_decode(golf, golf_raw, sizeof(golf_raw), &golf_value));
+    CHECK(golf_value > 62.39 && golf_value < 62.41 &&
+          uds_did_value_plausible(golf, golf_value));
+    CHECK(uds_did_value_plausible(golf, -20.0) &&
+          !uds_did_value_plausible(golf, -20.1));
+    static const uds_did_descriptor_t oil[] = {
+        {.role = DIAG_ECU_ROLE_ENGINE, .service = 0x22U, .did = 0x20A1U,
+         .name = "Calculated engine oil temperature", .unit = "degC"},
+        {.role = DIAG_ECU_ROLE_ENGINE, .service = 0x22U, .did = 0x202FU,
+         .name = "Engine oil temperature", .unit = "degC"},
+        {.role = DIAG_ECU_ROLE_ENGINE, .service = 0x22U, .did = 0x11BEU,
+         .name = "Engine oil temperature", .unit = "degC"},
+        {.role = DIAG_ECU_ROLE_ENGINE, .service = 0x22U, .did = 0x11BDU,
+         .name = "Engine oil temperature", .unit = "degC"},
+    };
+    did_poll_set_init(&set);
+    set.count = sizeof(oil) / sizeof(oil[0]);
+    for (size_t i = 0U; i < set.count; ++i) {
+        set.entries[i].descriptor = &oil[i];
+        set.entries[i].interval_ms = 2000U;
+    }
+    CHECK(did_poll_next_untested_focused(&set, NULL, 0U, false) == 3);
+    did_poll_record_positive(&set, 3U, 1);
+    CHECK(!did_poll_oil_response(&set, 3U, true, -270.0));
+    CHECK(set.selected_oil_key == 0U);
+    CHECK(did_poll_next_untested_focused(&set, NULL, 0U, false) == 2);
+    did_poll_record_positive(&set, 2U, 1);
+    CHECK(!did_poll_oil_response(&set, 2U, false, 0.0));
+    CHECK(did_poll_next_untested_focused(&set, NULL, 0U, false) == 1);
+    did_poll_record_positive(&set, 1U, 1);
+    CHECK(did_poll_oil_response(&set, 1U, true, golf_value));
+    CHECK(set.selected_oil_key == did_poll_key(&oil[1]));
+    CHECK(set.entries[2].state == DID_POLL_OIL_SUPPRESSED &&
+          set.entries[3].state == DID_POLL_OIL_SUPPRESSED);
+    CHECK(did_poll_next_untested_focused(&set, NULL, 0U, false) == 0);
+    did_poll_record_positive(&set, 0U, 2);
+    CHECK(!did_poll_oil_response(&set, 0U, true, 68.5));
+    CHECK(set.entries[0].state == DID_POLL_OIL_SUPPRESSED);
+    CHECK(did_poll_next_due_focused(&set, 2000001LL, NULL, 0U, false) == -1);
+    CHECK(did_poll_next_due_focused(&set, 15000001LL, NULL, 0U, false) == 1);
+    CHECK(did_poll_oil_response(&set, 1U, true, 300.0));
+    CHECK(set.selected_oil_key == did_poll_key(&oil[1]));
+    CHECK(!did_poll_oil_visible(&set, 0U) && did_poll_oil_visible(&set, 1U));
+    did_poll_record_timeout(&set, 1U, 15000001LL);
+    const uint32_t focus[] = {did_poll_key(&oil[1])};
+    CHECK(did_poll_next_due_focused(&set, 15500001LL, focus, 1U, false) == 1);
+    did_poll_record_positive(&set, 1U, 15500001LL);
+    CHECK(did_poll_oil_response(&set, 1U, true, 63.0));
+    CHECK(set.selected_oil_key == did_poll_key(&oil[1]));
+
+    did_poll_set_init(&set);
+    set.count = 1U;
+    set.entries[0].descriptor = &oil[1];
+    set.oil_pid_supported = true;
+    did_poll_record_positive(&set, 0U, 1);
+    CHECK(!did_poll_oil_response(&set, 0U, true, 62.4));
+    CHECK(set.selected_oil_key == 0U &&
+          set.entries[0].state == DID_POLL_OIL_SUPPRESSED);
     return true;
 }
 
@@ -1807,6 +2074,7 @@ void obd_client_run_protocol_tests(void)
     RUN_TEST(test_uds_extended_session_and_pending_timeout);
     RUN_TEST(test_uds_clears_transport_after_error_and_timeout);
     RUN_TEST(test_did_profile_pool_and_nrc_pruning);
+    RUN_TEST(test_restored_injector_deviation_dids);
     RUN_TEST(test_transmission_auto_profiles);
     RUN_TEST(test_transmission_2104_candidate_decoding);
     RUN_TEST(test_did_timing_and_transient_timeout);
@@ -1817,6 +2085,9 @@ void obd_client_run_protocol_tests(void)
     RUN_TEST(test_identity_decode);
     RUN_TEST(test_community_vag_did_decoders);
     RUN_TEST(test_engine_oil_temperature_did_decoders);
+    RUN_TEST(test_engine_torque_candidates);
+    RUN_TEST(test_engine_oil_brand_order);
+    RUN_TEST(test_engine_oil_source_selection);
     RUN_TEST(test_transmission_temperature_candidates);
     RUN_TEST(test_bmw_transmission_temperature_candidates);
     RUN_TEST(test_can_arbitration_retry_policy);

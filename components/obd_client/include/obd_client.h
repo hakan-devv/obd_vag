@@ -46,6 +46,7 @@ typedef struct {
     char vin[18];
     char model_year[8];
     char ecu_profile[32];
+    char f1ad_engine_code[32];
     char mode09_support_bitmap[32];
     char calibration_id[32];
     char cvn[32];
